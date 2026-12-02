@@ -1,0 +1,22 @@
+# CPU is a rough proxy for an API that mostly waits on the model; the floor of two replicas is
+# what keeps a rollout or a node drain from dropping every open stream at once.
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: docchat-api
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: docchat-api
+  minReplicas: 2
+  maxReplicas: 6
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target: { type: Utilization, averageUtilization: 70 }
+  behavior:
+    # Scaling in closes streams: wait for the load to stay low.
+    scaleDown:
+      stabilizationWindowSeconds: 300

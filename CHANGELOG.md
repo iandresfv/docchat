@@ -1,0 +1,28 @@
+# Changelog
+All notable changes to this project are documented here. Format: [Keep a Changelog 1.1](https://keepachangelog.com/en/1.1.0/); versioning: [SemVer](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-02
+
+First public release: the complete application, its deployment and its evaluation.
+
+### Added
+- **Accounts.** Sign-up and sign-in return a 15-minute access JWT and set a rotating refresh token in an `HttpOnly`, `SameSite=Lax` cookie scoped to `/api/v1/auth`; presenting a used refresh token revokes every token from that sign-in. Sign-out ends one session or all of them. A failed sign-in answers the same, and takes as long, whether the email exists or not.
+- **PDF library.** `POST /api/v1/pdfs` checks the bytes, the size and the page count, stores the file in an S3-compatible store (Garage, AWS S3, Cloudflare R2) or a local directory, and answers `202` with the PDF `pending`. The list pages through the caller's PDFs with a status filter and conversation counts; the detail carries an expiring download link; deleting removes the vectors, the file and the conversations.
+- **Ingestion worker.** A Celery worker extracts each page's text with pypdf, splits it into overlapping chunks that never cross a page, embeds them with Voyage AI and writes them to the vector store. Upstream failures that may pass are retried with exponential backoff and full jitter; a PDF that cannot be read fails at once with a reason the user sees. Delivery is at-least-once, and running an ingestion again replaces its previous result.
+- **Vector stores.** pgvector by default (chunks in Postgres with an HNSW cosine index) and Pinecone serverless as an alternative (`VECTOR_STORE=pinecone`), behind one port and the same contract tests.
+- **Chat.** A LangGraph graph condenses a follow-up into a standalone question, retrieves the PDF's chunks by similarity or MMR, and answers from page-tagged excerpts citing `[p.N]`, with the end of the history as a prompt-cache breakpoint. `POST /api/v1/conversations/{id}/messages` returns the answer with its sources, token usage, cost and latency; `.../messages/stream` streams `message_start`, `sources`, `delta`…, `usage` and `message_end` as Server-Sent Events. A client that disconnects stops the model call and keeps the partial answer.
+- **Memory strategies.** `buffer` (the newest history within a token budget), `window_6` (the last three turns) and `summary` (a rolling summary refreshed every four turns, plus the turns after it).
+- **Experiments.** Each new conversation gets an LLM, retriever and memory arm by ε-greedy selection per axis, or the arms the user pins. Thumbs on answers, with an optional comment, feed `GET /api/v1/experiments/summary` per combination and per arm.
+- **Cost and abuse guardrails.** A token bucket on every `/api` request, atomic in Redis through a Lua script, with `X-Forwarded-For` believed only from `TRUSTED_PROXIES`; limits on sign-in attempts, uploads and questions; a per-user daily token budget and a global monthly USD cap (`429 budget-exceeded`). `GET /api/v1/usage/me` reports the caller's tokens and cost today and this month.
+- **Observability.** One Langfuse trace per answer, with its condense, retrieve and generate steps, grouped into a session per conversation and carrying thumbs as scores. Prometheus metrics for HTTP, tokens, cost, latency, time to first token, retrieval, ingestion, scores and budget rejections, and an optional Prometheus and Grafana component with two dashboards. Every response carries an `X-Request-ID` that also tags its log lines.
+- **Errors and contract.** Every error is an RFC 9457 problem with a stable slug and the request id. The OpenAPI document is exported to `api/docs/openapi.json`, and a contract test fails when it drifts.
+- **Evaluation.** A golden set of 35 questions over the sample PDF: `make eval-retrieval` reports hit@k, MRR and nDCG@k per retriever arm and fails below its thresholds; `make eval-judge` has Claude grade the answers' faithfulness and relevancy.
+- **Client.** A React SPA: the PDF library with live ingestion status; a three-pane workspace (conversations, chat, PDF viewer) that adapts to tablets and phones; streaming answers with source chips and inline citations; thumbs; an experiments dashboard; settings with usage. A mock API mode (`pnpm dev:mock`) serves the whole contract from MSW.
+- **Command line.** `docchat` migrates the database, ingests and re-ingests PDFs, asks questions, seeds demo experiments and runs the evaluations.
+- **Deployment.** One non-root API image runs both the API and the worker; the client image is an unprivileged nginx. A Kustomize base with a `dev` overlay (minikube through Tilt, with live reload) and a `prod` overlay (ingress with TLS and SSE-friendly timeouts, HPA, PodDisruptionBudget, pinned images, an External Secrets example). Migrations run as a Job, and pods wait for the schema before they start. Docker Compose runs the dependencies without a cluster.
+- **Automation.** CI lints, type-checks, tests and builds each app when it changes, and validates every overlay with kubeconform; Playwright with axe runs nightly; a version tag publishes the API image for amd64 and arm64 and a GitHub Release from this changelog.
+
+[Unreleased]: https://github.com/iandresfv/docchat/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/iandresfv/docchat/releases/tag/v1.0.0

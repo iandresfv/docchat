@@ -1,0 +1,58 @@
+# The data services without a cluster: Postgres, Redis and Garage on this machine, on the ports
+# the dev cluster's port-forwards use, so the API's defaults reach them. `make compose-up`, then
+# `make migrate-up`, `make run` and `make worker`. To store PDFs in Garage instead of
+# api/var/storage, set in api/.env:
+#
+#   STORAGE_BACKEND=s3
+#   S3_ACCESS_KEY_ID=GKa16611d84044590a00e3e09c
+#   S3_SECRET_ACCESS_KEY=6f229d028c7f5663b60342d2d6f3484f5c33084efb0504b546963369be85af33
+#
+# Throwaway development values, the same as the dev overlay's.
+name: docchat
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: docchat
+      POSTGRES_PASSWORD: local-dev-password
+      POSTGRES_DB: docchat
+    ports: ["15432:5432"]
+    volumes: [postgres:/var/lib/postgresql]
+    healthcheck:
+      test: [CMD, pg_isready, --username=docchat, --dbname=docchat]
+      interval: 5s
+
+  redis:
+    image: redis:8.8-alpine
+    command: [redis-server, --appendonly, "yes", --maxmemory-policy, noeviction]
+    ports: ["6379:6379"]
+    volumes: [redis:/data]
+
+  garage:
+    image: dxflrs/garage:v2.5.0
+    environment:
+      GARAGE_RPC_SECRET: 99ff372c0201f541be97c8ac90ac72fe566f7dfc23547135758850d517bf5c2c
+      GARAGE_ADMIN_TOKEN: local-dev-garage-admin-token
+    ports: ["3900:3900", "3903:3903"]
+    volumes:
+      - ../k8s/base/garage/garage.toml:/etc/garage.toml:ro
+      - garage:/var/lib/garage
+
+  # Layout, bucket and access key; exits once done. The same script the cluster's Job runs.
+  garage-bootstrap:
+    image: python:3.13-slim-trixie
+    command: [python, /bootstrap.py]
+    environment:
+      GARAGE_ADMIN_URL: http://garage:3903
+      GARAGE_ADMIN_TOKEN: local-dev-garage-admin-token
+      S3_BUCKET: docchat
+      S3_ACCESS_KEY_ID: GKa16611d84044590a00e3e09c
+      S3_SECRET_ACCESS_KEY: 6f229d028c7f5663b60342d2d6f3484f5c33084efb0504b546963369be85af33
+    volumes: [../k8s/base/garage/bootstrap.py:/bootstrap.py:ro]
+    depends_on: [garage]
+
+volumes:
+  postgres:
+  redis:
+  garage:

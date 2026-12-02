@@ -1,0 +1,63 @@
+"""The worker's side of `pdfs`: the status of an ingestion. Synchronous, one short transaction
+per call (the worker is not an event loop)."""
+
+import uuid
+
+import structlog
+from sqlalchemy import func, update
+from sqlalchemy.orm import Session, sessionmaker
+
+from docchat.db.models import Pdf, PdfStatus
+
+logger = structlog.get_logger("docchat.worker")
+
+
+class PdfStatusRepository:
+    def __init__(self, sessions: sessionmaker[Session]) -> None:
+        self._sessions = sessions
+
+    def start(self, pdf_id: uuid.UUID) -> str | None:
+        """Mark the PDF as processing and return its storage key; None once it was deleted."""
+        statement = (
+            update(Pdf)
+            .where(Pdf.id == pdf_id)
+            .values(status=PdfStatus.PROCESSING, error=None)
+            .returning(Pdf.storage_key)
+        )
+        with self._sessions.begin() as session:
+            key = session.scalar(statement)
+        if key is not None:
+            logger.info("pdf.status", pdf_id=str(pdf_id), status=PdfStatus.PROCESSING)
+        return key
+
+    def finish(self, pdf_id: uuid.UUID, *, page_count: int, chunk_count: int) -> bool:
+        """Mark the PDF ready; False when it no longer exists."""
+        statement = (
+            update(Pdf)
+            .where(Pdf.id == pdf_id)
+            .values(
+                status=PdfStatus.READY,
+                page_count=page_count,
+                chunk_count=chunk_count,
+                error=None,
+                ingested_at=func.now(),
+            )
+            .returning(Pdf.id)
+        )
+        with self._sessions.begin() as session:
+            found = session.scalar(statement) is not None
+        if found:
+            logger.info(
+                "pdf.status",
+                pdf_id=str(pdf_id),
+                status=PdfStatus.READY,
+                pages=page_count,
+                chunks=chunk_count,
+            )
+        return found
+
+    def fail(self, pdf_id: uuid.UUID, error: str) -> None:
+        statement = update(Pdf).where(Pdf.id == pdf_id).values(status=PdfStatus.FAILED, error=error)
+        with self._sessions.begin() as session:
+            session.execute(statement)
+        logger.info("pdf.status", pdf_id=str(pdf_id), status=PdfStatus.FAILED, error=error)

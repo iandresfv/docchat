@@ -1,0 +1,29 @@
+# Only /api leaves the cluster: /metrics, /health and /ready stay for Prometheus and the kubelet.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: docchat-api
+  annotations:
+    cert-manager.io/cluster-issuer: letsencrypt
+    # SSE: pass each event through as it is written, and keep an answer's stream open (the API
+    # pings every 15 s, well within the read timeout).
+    nginx.ingress.kubernetes.io/proxy-buffering: "off"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "300"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "300"
+    # Uploads up to MAX_UPLOAD_BYTES (20 MiB) plus the multipart framing.
+    nginx.ingress.kubernetes.io/proxy-body-size: 21m
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts: [api.docchat.example.com]
+      secretName: docchat-api-tls
+  rules:
+    - host: api.docchat.example.com
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: docchat-api
+                port: { name: http }

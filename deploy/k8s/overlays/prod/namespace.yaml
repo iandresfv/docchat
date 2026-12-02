@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: docchat
+  labels:
+    # The app's pods meet "restricted"; the data stores' stock images need "baseline". In
+    # production those are usually managed services, and this can enforce "restricted".
+    pod-security.kubernetes.io/enforce: baseline
+    pod-security.kubernetes.io/warn: restricted

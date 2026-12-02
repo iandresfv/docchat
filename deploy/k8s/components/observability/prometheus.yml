@@ -1,0 +1,11 @@
+# Static targets: one api Service and one worker Service, no service discovery (and so no RBAC).
+global:
+  scrape_interval: 15s
+scrape_configs:
+  - job_name: docchat-api
+    metrics_path: /metrics
+    static_configs:
+      - targets: [docchat-api:80]
+  - job_name: docchat-worker
+    static_configs:
+      - targets: [docchat-worker-metrics:9100]

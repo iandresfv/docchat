@@ -1,0 +1,21 @@
+# Optional: Prometheus scraping the api and the worker, and Grafana with two dashboards.
+# Included by overlays/dev-observability; `OBSERVABILITY=1 make tilt-up`.
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - prometheus.yaml
+  - grafana.yaml
+
+configMapGenerator:
+  - name: docchat-prometheus
+    files:
+      - prometheus.yml
+  - name: docchat-grafana-provisioning
+    files:
+      - grafana/datasource.yaml
+      - grafana/dashboards.yaml
+  - name: docchat-grafana-dashboards
+    files:
+      - grafana/api-and-ingestion.json
+      - grafana/llm-cost-and-quality.json

@@ -1,0 +1,10 @@
+# A voluntary disruption (node drain, upgrade) takes one API pod at a time.
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: docchat-api
+spec:
+  maxUnavailable: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: docchat-api

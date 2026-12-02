@@ -1,0 +1,36 @@
+# Production: namespace docchat, behind ingress-nginx with TLS from cert-manager, two or more
+# API replicas spread across nodes, pinned image tags. Secrets are not in this overlay: they
+# come from the cluster's secret store (external-secret.example.yaml shows the shape).
+#
+#   kubectl kustomize deploy/k8s/overlays/prod | kubectl apply -f -
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docchat
+
+resources:
+  - namespace.yaml
+  - ../../base
+  - ingress.yaml
+  - hpa.yaml
+  - pdb.yaml
+
+images:
+  - name: docchat-api
+    newName: ghcr.io/iandresfv/docchat-api
+    newTag: 1.0.0
+
+patches:
+  - path: workloads.yaml
+
+configMapGenerator:
+  - name: docchat-api-config
+    behavior: merge
+    literals:
+      - APP_ENV=production
+      - COOKIE_SECURE=true
+      - CORS_ALLOWED_ORIGINS=https://docchat.example.com
+      - S3_PUBLIC_ENDPOINT_URL=https://files.docchat.example.com
+      # ingress-nginx's pods: their X-Forwarded-For is believed, nobody else's.
+      - TRUSTED_PROXIES=10.0.0.0/8
+      - LANGFUSE_ENABLED=true

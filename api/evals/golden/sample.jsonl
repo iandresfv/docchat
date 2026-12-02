@@ -1,0 +1,35 @@
+{"id": "q01", "question": "Which library runs PDF ingestion in the background?", "pages": [1], "reference": "Celery 5.6 with a Redis broker."}
+{"id": "q02", "question": "What broker does the ingestion task queue use?", "pages": [1], "reference": "Redis."}
+{"id": "q03", "question": "Why is chat generation not sent through the task queue?", "pages": [1], "reference": "It streams to a waiting user; a broker would need a token relay and a second network hop, adding latency and failure modes for no scaling benefit."}
+{"id": "q04", "question": "Why was arq ruled out as the task queue?", "pages": [1], "reference": "Its README states it is maintenance-only, with no handoff."}
+{"id": "q05", "question": "Why were FastAPI BackgroundTasks rejected for ingestion?", "pages": [1], "reference": "They run in-process, have no retries and die with the pod: no durability."}
+{"id": "q06", "question": "When would Taskiq have been the better choice?", "pages": [1], "reference": "For an all-async pipeline; this project's ingestion path is synchronous."}
+{"id": "q07", "question": "How many times is a failed ingestion retried?", "pages": [1], "reference": "Up to three times (max_retries=3) with backoff, for transient errors."}
+{"id": "q08", "question": "Where is the ingestion status stored?", "pages": [1], "reference": "In pdfs.status, not in a Celery result backend."}
+{"id": "q09", "question": "What delivery guarantee is Celery configured for?", "pages": [1], "reference": "At-least-once: acks_late with task_reject_on_worker_lost."}
+{"id": "q10", "question": "How would the project move from Celery to Taskiq?", "pages": [1], "reference": "Implement a TaskiqQueue against the same TaskQueue port; the task body is framework-agnostic."}
+{"id": "q11", "question": "Which Deployment runs the ingestion tasks?", "pages": [1], "reference": "docchat-worker, a second Deployment running the same image."}
+{"id": "q12", "question": "Which boundaries are ports in the backend?", "pages": [2], "reference": "Vector store (VectorIndex), object storage (ObjectStorage), queue (TaskQueue) and PDF extraction (PdfExtractor)."}
+{"id": "q13", "question": "Why is the LLM provider not wrapped in a port?", "pages": [2], "reference": "BaseChatModel already is the port; wrapping it would hide streaming, usage metadata and callbacks."}
+{"id": "q14", "question": "Why is there no Tracer port for Langfuse?", "pages": [2], "reference": "Langfuse is a LangChain callback plus env vars; a Tracer protocol would be a second abstraction over OpenTelemetry."}
+{"id": "q15", "question": "Is the backend hexagonal architecture?", "pages": [2], "reference": "No: there is no separate domain entity layer, no application/infrastructure split and no DI container."}
+{"id": "q16", "question": "Why is PDF extraction a port even though it is tiny?", "pages": [2], "reference": "pypdf versus PyMuPDF (AGPL) is a real swap, and a fake makes ingestion tests fast."}
+{"id": "q17", "question": "How are repositories tested?", "pages": [2], "reference": "They are concrete classes tested against Postgres through testcontainers."}
+{"id": "q18", "question": "Which module is the only one that names ChatAnthropic?", "pages": [2], "reference": "rag/components/llms.py."}
+{"id": "q19", "question": "What is the rag package isolated from, and why?", "pages": [2], "reference": "From both HTTP and SQL, so the graph can be driven from the CLI and the eval runner."}
+{"id": "q20", "question": "Which vector store is the default?", "pages": [3], "reference": "pgvector (VECTOR_STORE=pgvector), because it works offline, in CI and in a demo without Wi-Fi."}
+{"id": "q21", "question": "Why was Qdrant rejected?", "pages": [3], "reference": "A third stateful service with no upside over pgvector at about 10k vectors."}
+{"id": "q22", "question": "Why are the vector adapters not built on the LangChain integration packages?", "pages": [3], "reference": "Those packages lag the SDKs; langchain-pinecone pins pinecone<8 while the SDK is at 10."}
+{"id": "q23", "question": "Where does MMR run?", "pages": [3], "reference": "In rag/mmr.py over the returned embeddings, so both adapters support every retriever arm."}
+{"id": "q24", "question": "How is Pinecone's eventual consistency handled during ingestion?", "pages": [3], "reference": "A PDF is marked ready only after count(pdf_id) reaches the expected number, with a bounded 10-second wait."}
+{"id": "q25", "question": "What are the limits of the Pinecone Starter plan?", "pages": [3], "reference": "5 serverless indexes, 2 GB, 100 namespaces per index, 1M read and 2M write units a month, us-east-1 only."}
+{"id": "q26", "question": "How many dimensions does the Pinecone index have?", "pages": [3], "reference": "1024 dimensions, cosine metric, serverless on aws/us-east-1."}
+{"id": "q27", "question": "What would it cost to drop the VectorIndex port?", "pages": [3], "reference": "CI would need network and a Pinecone key, the demo would die without Wi-Fi and the retriever axis would be tied to a vendor class."}
+{"id": "q28", "question": "Why was MinIO not chosen for object storage?", "pages": [4], "reference": "Its repository was archived on 2026-04-25 with no images published since 2025-10."}
+{"id": "q29", "question": "How is Garage deployed?", "pages": [4], "reference": "As a single node with replication_factor=1, reached through the S3Storage adapter built on boto3."}
+{"id": "q30", "question": "How long are presigned download URLs valid?", "pages": [4], "reference": "10 minutes."}
+{"id": "q31", "question": "How would object storage move to AWS S3 or Cloudflare R2?", "pages": [4], "reference": "A configuration change: swap the endpoint and credentials."}
+{"id": "q32", "question": "Why is PyMuPDF not used for extraction?", "pages": [5], "reference": "It is AGPL-licensed, a problem for a permissively licensed project."}
+{"id": "q33", "question": "What chunk size and overlap does the splitter use?", "pages": [5], "reference": "1200 characters with 200 of overlap, using RecursiveCharacterTextSplitter."}
+{"id": "q34", "question": "Why is the PDF chunked one page at a time?", "pages": [5], "reference": "So the page number survives into the vector metadata and can be cited in an answer."}
+{"id": "q35", "question": "Which library replaced PyPDFLoader, and why?", "pages": [5], "reference": "pypdf directly: langchain-community, where PyPDFLoader lives, was sunset and archived on 2026-06-19."}

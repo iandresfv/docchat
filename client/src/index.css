@@ -1,0 +1,243 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/400-italic.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "@fontsource/ibm-plex-mono/500.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Design tokens: a quiet reading room. */
+:root {
+  --background: oklch(0.985 0.003 90);
+  --foreground: oklch(0.21 0.012 285);
+  --card: oklch(1 0 0);
+  --card-foreground: var(--foreground);
+  --popover: oklch(1 0 0);
+  --popover-foreground: var(--foreground);
+  --muted: oklch(0.955 0.004 90);
+  --muted-foreground: oklch(0.5 0.012 285);
+  --secondary: var(--muted);
+  --secondary-foreground: var(--foreground);
+  --border: oklch(0.91 0.005 90);
+  --input: oklch(0.91 0.005 90);
+  --primary: oklch(0.52 0.19 275);
+  --primary-foreground: oklch(0.99 0 0);
+  --accent: oklch(0.94 0.04 275);
+  --accent-foreground: oklch(0.35 0.15 275);
+  --success: oklch(0.6 0.15 150);
+  --warning: oklch(0.72 0.15 80);
+  --destructive: oklch(0.58 0.22 25);
+  --chart-positive: oklch(0.52 0.19 275);
+  --chart-negative: oklch(0.7 0.16 55);
+  --ring: var(--primary);
+  --radius: 0.5rem;
+
+  --sidebar: oklch(0.975 0.004 90);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+}
+
+.dark {
+  --background: oklch(0.17 0.012 285);
+  --foreground: oklch(0.93 0.006 90);
+  --card: oklch(0.21 0.012 285);
+  --popover: oklch(0.21 0.012 285);
+  --muted: oklch(0.26 0.012 285);
+  --muted-foreground: oklch(0.7 0.01 285);
+  --border: oklch(0.3 0.012 285);
+  --input: oklch(0.3 0.012 285);
+  --primary: oklch(0.74 0.14 275);
+  --primary-foreground: oklch(0.17 0.012 285);
+  --accent: oklch(0.3 0.06 275);
+  --accent-foreground: oklch(0.88 0.08 275);
+  --success: oklch(0.72 0.15 150);
+  --warning: oklch(0.8 0.14 80);
+  --destructive: oklch(0.7 0.19 25);
+  --chart-positive: oklch(0.64 0.17 275);
+  --chart-negative: oklch(0.67 0.15 55);
+
+  --sidebar: oklch(0.19 0.012 285);
+}
+
+@theme inline {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-heading: var(--font-sans);
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-destructive: var(--destructive);
+  --color-chart-positive: var(--chart-positive);
+  --color-chart-negative: var(--chart-negative);
+  --color-ring: var(--ring);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  --radius-sm: calc(var(--radius) * 0.75);
+  --radius-md: var(--radius);
+  --radius-lg: var(--radius);
+  --radius-xl: 0.75rem;
+  --radius-2xl: 1rem;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans antialiased;
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-sm text-foreground;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-ring;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Assistant answers: document-style prose (15/25). */
+.chat-prose {
+  font-size: 15px;
+  line-height: 25px;
+  overflow-wrap: anywhere;
+}
+.chat-prose > * + * {
+  margin-top: 0.75rem;
+}
+.chat-prose :where(ul, ol) {
+  padding-left: 1.25rem;
+}
+.chat-prose ul {
+  list-style: disc;
+}
+.chat-prose ol {
+  list-style: decimal;
+}
+.chat-prose li + li {
+  margin-top: 0.25rem;
+}
+.chat-prose strong {
+  font-weight: 600;
+}
+.chat-prose :where(h1, h2, h3) {
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 24px;
+}
+.chat-prose code {
+  border-radius: 0.25rem;
+  background: var(--muted);
+  padding: 0.1rem 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+}
+.chat-prose pre {
+  overflow-x: auto;
+  border-radius: 0.5rem;
+  background: var(--muted);
+  padding: 0.75rem;
+}
+.chat-prose pre code {
+  background: none;
+  padding: 0;
+}
+.chat-prose a:not([data-cite]) {
+  color: var(--primary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.chat-prose table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.chat-prose :where(th, td) {
+  border: 1px solid var(--border);
+  padding: 0.25rem 0.5rem;
+  text-align: left;
+}
+.chat-prose blockquote {
+  border-left: 2px solid var(--border);
+  padding-left: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Citation chip ring after a click (1 s). */
+@keyframes cite-ring {
+  from {
+    box-shadow: 0 0 0 2px var(--ring);
+  }
+  to {
+    box-shadow: 0 0 0 2px transparent;
+  }
+}
+.animate-cite-ring {
+  animation: cite-ring 1s ease-out;
+}
+
+/* Streaming caret (static under reduced motion via the global rule). */
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+.is-streaming .chat-prose > :last-child:not(ul, ol)::after,
+.is-streaming .chat-prose > :last-child:is(ul, ol) > li:last-child::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  margin-left: 2px;
+  vertical-align: text-bottom;
+  background: currentColor;
+  animation: caret-blink 1s steps(1) infinite;
+}

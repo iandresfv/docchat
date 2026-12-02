@@ -1,0 +1,44 @@
+# The local cluster (minikube): namespace docchat-dev, readable logs, throwaway passwords and
+# live reload. `make tilt-up` applies it; `make k8s-dev` does without Tilt.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+namespace: docchat-dev
+
+resources:
+  - namespace.yaml
+  - ../../base
+
+patches:
+  - path: live-reload.yaml
+
+configMapGenerator:
+  - name: docchat-api-config
+    behavior: merge
+    literals:
+      - APP_ENV=development
+      - LOG_FORMAT=text
+      # Download links name the address Tilt forwards to Garage, which the browser can reach.
+      - S3_PUBLIC_ENDPOINT_URL=http://localhost:3900
+
+# Dev-only values, safe to commit. The API keys never live here: `make secrets-dev` copies them
+# from api/.env into the Secret docchat-api-keys. Tilt hides every secret value in its logs, so
+# the password must not be a word the logs use, such as "docchat".
+secretGenerator:
+  - name: docchat-postgres
+    literals:
+      - password=local-dev-password
+  # The connection string the api, worker and migrate Job read, with the same password.
+  - name: docchat-database
+    literals:
+      - DATABASE_URL=postgresql+psycopg://docchat:local-dev-password@docchat-postgres:5432/docchat
+  # Garage's cluster secret and admin token, and the access key the bootstrap Job imports for the
+  # API and the worker.
+  - name: docchat-garage
+    literals:
+      - rpc-secret=99ff372c0201f541be97c8ac90ac72fe566f7dfc23547135758850d517bf5c2c
+      - admin-token=local-dev-garage-admin-token
+  - name: docchat-s3
+    literals:
+      - S3_ACCESS_KEY_ID=GKa16611d84044590a00e3e09c
+      - S3_SECRET_ACCESS_KEY=6f229d028c7f5663b60342d2d6f3484f5c33084efb0504b546963369be85af33
