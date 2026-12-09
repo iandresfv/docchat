@@ -58,3 +58,24 @@ async def test_ready_is_503_when_a_check_fails_raises_or_hangs(
     assert response.status_code == 503
     assert response.json()["status"] == "not_ready"
     assert response.json()["checks"] == {"a": "ok", "b": "fail", "c": "fail", "d": "fail"}
+
+
+async def test_ready_answers_a_burst_from_one_round_of_checks(
+    app: FastAPI, client: httpx.AsyncClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls = 0
+
+    async def counts() -> bool:
+        nonlocal calls
+        calls += 1
+        await asyncio.sleep(0.01)
+        return True
+
+    app.state.readiness_checks = {"postgres": counts}
+    responses = await asyncio.gather(*(client.get("/ready") for _ in range(20)))
+    assert [r.status_code for r in responses] == [200] * 20
+    assert calls == 1
+
+    monkeypatch.setattr(health, "READY_CACHE_SECONDS", 0)
+    await client.get("/ready")
+    assert calls == 2
