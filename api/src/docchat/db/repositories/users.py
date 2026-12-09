@@ -10,9 +10,11 @@ class UserRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
-    async def add(self, *, email: str, password_hash: str) -> User:
+    async def add(
+        self, *, email: str, password_hash: str | None, email_verified: bool = False
+    ) -> User:
         """Raises `IntegrityError` when the email is taken (in any case)."""
-        user = User(email=email, password_hash=password_hash)
+        user = User(email=email, password_hash=password_hash, email_verified=email_verified)
         self._session.add(user)
         await self._session.flush()  # sends the INSERT now, so a duplicate fails here
         return user

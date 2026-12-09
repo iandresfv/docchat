@@ -25,6 +25,9 @@ class UserOut(BaseModel):
 
     id: uuid.UUID
     email: str
+    # From the identity provider the user last signed in with; null for a password account.
+    name: str | None
+    avatar_url: str | None
     created_at: datetime
 
 

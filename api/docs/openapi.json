@@ -2643,6 +2643,28 @@
             "type": "string",
             "title": "Email"
           },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "avatar_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar Url"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2653,6 +2675,8 @@
         "required": [
           "id",
           "email",
+          "name",
+          "avatar_url",
           "created_at"
         ],
         "title": "UserOut"
