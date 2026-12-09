@@ -19,6 +19,7 @@ from docchat.core.errors import Unauthorized
 from docchat.core.rate_limit import RateLimiter
 from docchat.core.security import decode_access_token
 from docchat.core.settings import Settings
+from docchat.core.throttle import scope_client_ip, trusted_networks
 from docchat.db.repositories.conversations import ConversationRepository
 from docchat.db.repositories.experiments import ExperimentRepository
 from docchat.db.repositories.messages import MessageRepository
@@ -182,10 +183,11 @@ ExperimentsServiceDep = Annotated[ExperimentsService, Depends(get_experiments_se
 async def limit_auth_attempts(
     request: Request, resources: ResourcesDep, settings: SettingsDep
 ) -> None:
-    """Per peer address of the connection, which X-Forwarded-For does not change."""
-    client_ip = request.client.host if request.client else "unknown"
+    """Per client address: the connection's peer or, behind a trusted proxy, the address that
+    proxy reports. Counting by the peer alone would put every visitor in the proxy's bucket."""
+    address = scope_client_ip(request.scope, trusted_networks(settings))
     await RateLimiter(resources.redis).hit(
-        f"auth:{client_ip}", limit=settings.rate_limit_auth_per_min, window_seconds=60
+        f"auth:{address}", limit=settings.rate_limit_auth_per_min, window_seconds=60
     )
 
 

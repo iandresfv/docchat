@@ -3,6 +3,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Fixed
+- The limit on sign-in attempts counted every visitor behind a reverse proxy as one client, so a handful of requests could lock everyone out. It now uses the client address, read from `X-Forwarded-For` when the peer is in `TRUSTED_PROXIES`, like the limit on every other request.
+
 ## [1.0.0] - 2026-12-02
 
 First public release: the complete application, its deployment and its evaluation.
