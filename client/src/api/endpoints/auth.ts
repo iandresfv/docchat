@@ -1,7 +1,30 @@
+import { API_BASE } from "@/lib/env"
+
 import { http } from "../http"
-import type { AccessToken, AuthResponse, Credentials, User } from "../types"
+import type {
+  AccessToken,
+  AuthResponse,
+  Credentials,
+  IdentityProvider,
+  SignInMethods,
+  User,
+} from "../types"
+
+/**
+ * Where the browser goes to sign in with a provider: a page navigation, not a
+ * fetch. The API redirects to the provider and, afterwards, to `returnTo`.
+ */
+export function providerSignInUrl(
+  provider: IdentityProvider,
+  returnTo: string
+): string {
+  const query = new URLSearchParams({ returnTo })
+  return `${API_BASE}/auth/oauth/${provider}/start?${query.toString()}`
+}
 
 export const authApi = {
+  methods: () =>
+    http.get<SignInMethods>("/auth/providers", { anonymous: true }),
   signup: (body: Credentials) =>
     http.post<AuthResponse>("/auth/signup", body, { anonymous: true }),
   signin: (body: Credentials) =>

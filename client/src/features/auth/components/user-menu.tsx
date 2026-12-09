@@ -1,7 +1,7 @@
 import { ChevronsUpDown, LogOut, Settings } from "lucide-react"
 import { Link } from "react-router"
 
-import { Avatar, AvatarFallback } from "@/components/ui/avatar"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,7 +23,8 @@ import { signOut } from "../session"
 export function UserMenu() {
   const user = useSession((s) => s.user)
   if (!user) return null
-  const initial = user.email.charAt(0).toUpperCase()
+  const displayName = user.name ?? user.email
+  const initial = displayName.charAt(0).toUpperCase()
 
   return (
     <SidebarMenu>
@@ -33,12 +34,22 @@ export function UserMenu() {
             render={<SidebarMenuButton size="lg" aria-label="Account menu" />}
           >
             <Avatar className="size-8 rounded-lg">
+              {user.avatar_url && (
+                // The picture is the provider's: ask for it without saying
+                // which page it is shown on.
+                <AvatarImage
+                  src={user.avatar_url}
+                  alt=""
+                  referrerPolicy="no-referrer"
+                  className="rounded-lg"
+                />
+              )}
               <AvatarFallback className="rounded-lg bg-accent text-accent-foreground">
                 {initial}
               </AvatarFallback>
             </Avatar>
             <span className="min-w-0 flex-1 truncate text-left">
-              {user.email}
+              {displayName}
             </span>
             <ChevronsUpDown className="ml-auto size-4" aria-hidden />
           </DropdownMenuTrigger>
