@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- `DELETE /api/v1/auth/me` deletes the account and everything in it: PDFs with their files and vectors, conversations, scores and sessions. What its answers cost stays in the usage ledger, without the account, so the monthly cap still counts it.
 - **Sign-in with Google and GitHub.** `GET /api/v1/auth/oauth/{provider}/start` sends the browser to the provider and its callback signs the user in, creating the account on a first visit, with `state`, PKCE and, for Google, a validated ID token. Only an email the provider has verified is accepted; accounts are keyed by the provider's own id, and a second provider with the same verified email joins the same account. The user's name and picture URL are kept and returned by `/auth/me`; the provider's token is not stored. `GET /api/v1/auth/providers` tells the client which methods to show. A provider is on once its `GOOGLE_`/`GITHUB_` client id and secret are set, with `PUBLIC_BASE_URL` (and `API_PUBLIC_URL` when the API has a host of its own) naming the public origins.
 - `AUTH_PASSWORD_ENABLED=false` turns off sign-up and sign-in with a password, for a public deployment where every account must come from a provider.
 - The client's sign-in page offers the providers the API lists, and the account menu shows the user's name and picture.

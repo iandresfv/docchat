@@ -23,6 +23,9 @@ class PdfRepository:
         await self._session.flush()
         return pdf
 
+    async def all_owned(self, user_id: uuid.UUID) -> list[Pdf]:
+        return list(await self._session.scalars(select(Pdf).where(Pdf.user_id == user_id)))
+
     async def get_owned(self, user_id: uuid.UUID, pdf_id: uuid.UUID) -> Pdf | None:
         """The PDF if it exists and belongs to the user. Another user's PDF is None, the same as
         a missing one: its existence is not revealed."""
