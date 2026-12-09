@@ -33,7 +33,7 @@
           "health"
         ],
         "summary": "Ready",
-        "description": "Readiness: every dependency answers, so the pod may receive traffic.",
+        "description": "Readiness: every dependency answers, so the pod may receive traffic. The answer may be\na few seconds old.",
         "operationId": "ready_ready_get",
         "responses": {
           "200": {
