@@ -69,7 +69,7 @@ async def test_a_pdf_without_text_ends_failed_with_the_reason(
     detail = (await client.get(f"{PDFS}/{pdf['id']}", headers=ana.headers)).json()
 
     assert detail["status"] == "failed"
-    assert detail["error"].startswith("PdfUnreadable: The PDF has no text layer")
+    assert detail["error"].startswith("The PDF has no text layer")
 
 
 async def test_upload_rejects_what_is_not_an_acceptable_pdf(

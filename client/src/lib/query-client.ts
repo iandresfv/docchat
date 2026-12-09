@@ -1,7 +1,7 @@
 import { MutationCache, QueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { isApiError } from "@/api/errors"
+import { describeError, isApiError } from "@/api/errors"
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -34,9 +34,8 @@ export function createQueryClient() {
     mutationCache: new MutationCache({
       onError: (error, _vars, _ctx, mutation) => {
         if (mutation.meta?.silent) return
-        toast.error(isApiError(error) ? error.title : "Something went wrong", {
-          description: isApiError(error) ? error.detail : undefined,
-        })
+        const text = describeError(error)
+        toast.error(text.title, { description: text.detail })
       },
     }),
   })

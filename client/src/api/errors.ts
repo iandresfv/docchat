@@ -81,6 +81,65 @@ export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError
 }
 
+/** An error as the user reads it. */
+export interface ErrorText {
+  title: string
+  detail?: string
+  /** Shown for failures on the server side, so a report can be traced. */
+  requestId?: string
+}
+
+const UNAVAILABLE = "Temporarily unavailable"
+
+/** Titles in words, not HTTP reason phrases ("Unprocessable Entity", "Bad Gateway"). */
+const TITLES: Partial<Record<ErrorSlug, string>> = {
+  "validation-error": "Check what you entered",
+  unauthorized: "You are signed out",
+  forbidden: "Not allowed",
+  "not-found": "Not found",
+  conflict: "Not possible right now",
+  "pdf-not-ready": "The document is still being indexed",
+  "payload-too-large": "The file is too large",
+  "unsupported-media-type": "Only PDF files are accepted",
+  "rate-limited": "Too many requests",
+  "budget-exceeded": "Limit reached",
+  "upstream-unavailable": UNAVAILABLE,
+}
+
+const SOMETHING_WENT_WRONG = "Something went wrong"
+const ON_OUR_SIDE =
+  "The problem is on our side. Try again, and if it keeps happening, mention the request ID."
+const RESTARTING = "The service is busy or restarting. Try again in a minute."
+
+/**
+ * What to tell the user about an error. A 4xx carries the API's own words for the user; a
+ * 5xx says only that the failure is on the server, because its detail, if any, is not
+ * written for them. A gateway's 502, 503 or 504 (a restart, a deploy) reads as temporary.
+ */
+export function describeError(error: unknown): ErrorText {
+  if (!isApiError(error)) return { title: SOMETHING_WENT_WRONG }
+  if (error.slug === "network" || error.slug === "aborted") {
+    return { title: error.title, detail: error.detail }
+  }
+  if (error.status < 500) {
+    return {
+      title: TITLES[error.slug] ?? SOMETHING_WENT_WRONG,
+      detail: error.detail,
+    }
+  }
+  if (error.slug === "upstream-unavailable") {
+    return { title: UNAVAILABLE, detail: error.detail ?? RESTARTING }
+  }
+  if ([502, 503, 504].includes(error.status)) {
+    return { title: UNAVAILABLE, detail: RESTARTING }
+  }
+  return {
+    title: SOMETHING_WENT_WRONG,
+    detail: ON_OUR_SIDE,
+    requestId: error.requestId,
+  }
+}
+
 export function parseRetryAfter(header: string | null): number | undefined {
   if (!header) return undefined
   const seconds = Number(header)

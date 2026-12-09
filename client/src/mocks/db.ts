@@ -147,7 +147,8 @@ function seed(): MockDb {
           page_count: null,
           chunk_count: null,
           ingested_at: null,
-          error: "PdfUnreadable: no extractable text (scanned document?)",
+          error:
+            "The PDF has no text layer; scanned documents are not supported.",
           final_status: "failed",
           frozen_status: "failed",
         }

@@ -29,6 +29,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - A PDF whose ingestion failed still counted towards the day's page limits, though nothing was indexed. A failure now gives its pages back, with a second ledger row that negates the first, dated like it and written once however often the PDF fails (`usage_events.pdf_id`, migration `0004`); an upload undone because the task queue was down gives them back too.
 - With the local-directory storage, deleting the last PDF of an account left an empty folder named after it. A folder now goes with its last file.
 - The privacy page did not say that daily database backups keep deleted data for up to seven days, nor that the page counts of uploads stay in the usage records.
+- A PDF whose ingestion failed showed the raw error of the service behind it, such as the embeddings provider's billing message. The library now shows a sentence written for the user: why the file cannot be indexed, or that the failure is on the server's side and the attempt did not count. The exception goes to the log (`ingestion.failed`), and a PDF's `error` is no longer `ClassName: message`.
+- The client showed HTTP reason phrases as error titles ("Bad Gateway", "Internal Server Error"). Errors now read in words: a 5xx says the problem is on the server and shows its request ID, never its detail, and a gateway's 502, 503 or 504 reads as temporary. A refused upload shows the API's reason, so an unreadable PDF no longer reads as one with too many pages.
+- An upload refused because the task queue was unreachable answered with the broker's own error. It now says to try again in a few minutes, and logs the error.
 
 ## [1.0.0] - 2026-12-02
 

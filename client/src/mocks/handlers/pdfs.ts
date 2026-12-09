@@ -32,7 +32,7 @@ export function toPdf(row: MockPdf): Pdf {
     return {
       ...base,
       status: "failed",
-      error: "PdfUnreadable: no extractable text (scanned document?)",
+      error: "The PDF has no text layer; scanned documents are not supported.",
       conversation_count,
     }
   }

@@ -12,7 +12,7 @@ from docchat.core.errors import UpstreamUnavailable
 from docchat.db.models import PdfStatus
 from docchat.db.session import create_sync_sessions
 from docchat.ports.vector_index import Chunk
-from docchat.services.ingestion_service import IngestionService
+from docchat.services.ingestion_service import FAILED_ON_OUR_SIDE, IngestionService
 from docchat.worker.tasks import ingest_pdf as task
 
 from .conftest import MakeIngestion, UploadedPdf, pdf_row
@@ -104,7 +104,9 @@ def test_gives_up_after_three_retries_and_records_the_failure(
     row = pdf_row(database_url, pdf_id)
     assert row is not None
     assert row.status == PdfStatus.FAILED
-    assert row.error == "UpstreamUnavailable: Pinecone is busy."
+    assert row.error == FAILED_ON_OUR_SIDE  # the provider's message is for the log
+    failed = [log for log in logs if log["event"] == "ingestion.failed"]
+    assert [log["error"] for log in failed] == ["UpstreamUnavailable: Pinecone is busy."]
 
 
 def test_a_pdf_without_text_fails_at_once_with_a_readable_reason(
@@ -124,7 +126,7 @@ def test_a_pdf_without_text_fails_at_once_with_a_readable_reason(
     assert index.runs == 0  # it failed while extracting, before touching the index
     row = pdf_row(database_url, pdf_id)
     assert row is not None and row.status == PdfStatus.FAILED
-    assert row.error is not None and row.error.startswith("PdfUnreadable: The PDF has no text")
+    assert row.error == "The PDF has no text layer; scanned documents are not supported."
 
 
 def test_a_pdf_deleted_before_its_turn_is_skipped(

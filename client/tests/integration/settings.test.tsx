@@ -101,7 +101,7 @@ describe("settings", () => {
       http.delete("*/api/v1/auth/me", () =>
         HttpResponse.json(
           {
-            type: "https://docchat.dev/problems/upstream-unavailable",
+            type: "https://github.com/iandresfv/docchat/errors/upstream-unavailable",
             title: "Upstream unavailable",
             status: 503,
             detail: "The file store did not answer.",
