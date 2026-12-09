@@ -1,0 +1,8 @@
+[Unit]
+Description=Back up the DocChat database
+After=docker.service
+
+[Service]
+Type=oneshot
+User=deploy
+ExecStart=/opt/docchat/backup.sh
