@@ -26,6 +26,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Deleting a conversation or a PDF gave back the tokens and the cost of its answers, so the daily token budget and the monthly cap could be reset by deleting. Both are now read from an append-only usage ledger (`usage_events`, migration `0003`, filled from the answers that exist), which a delete does not shorten.
 - The limit on sign-in attempts counted every visitor behind a reverse proxy as one client, so a handful of requests could lock everyone out. It now uses the client address, read from `X-Forwarded-For` when the peer is in `TRUSTED_PROXIES`, like the limit on every other request.
 - The sign-in form flagged the empty email field as soon as it lost focus, so choosing Google or GitHub showed an error on a field that was never needed. Empty fields are now flagged when the form is submitted; what was typed is still checked on leaving the field.
+- A PDF whose ingestion failed still counted towards the day's page limits, though nothing was indexed. A failure now gives its pages back, with a second ledger row that negates the first, dated like it and written once however often the PDF fails (`usage_events.pdf_id`, migration `0004`); an upload undone because the task queue was down gives them back too.
+- With the local-directory storage, deleting the last PDF of an account left an empty folder named after it. A folder now goes with its last file.
+- The privacy page did not say that daily database backups keep deleted data for up to seven days, nor that the page counts of uploads stay in the usage records.
 
 ## [1.0.0] - 2026-12-02
 

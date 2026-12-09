@@ -8,6 +8,7 @@ from sqlalchemy import func, update
 from sqlalchemy.orm import Session, sessionmaker
 
 from docchat.db.models import Pdf, PdfStatus
+from docchat.db.repositories.usage import refund_ingestion_statement
 
 logger = structlog.get_logger("docchat.worker")
 
@@ -57,7 +58,10 @@ class PdfStatusRepository:
         return found
 
     def fail(self, pdf_id: uuid.UUID, error: str) -> None:
+        """Mark the PDF failed and give back the pages its upload charged: the user is not
+        charged for an ingestion that did not finish."""
         statement = update(Pdf).where(Pdf.id == pdf_id).values(status=PdfStatus.FAILED, error=error)
         with self._sessions.begin() as session:
             session.execute(statement)
+            session.execute(refund_ingestion_statement(pdf_id))
         logger.info("pdf.status", pdf_id=str(pdf_id), status=PdfStatus.FAILED, error=error)
