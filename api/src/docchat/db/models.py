@@ -4,6 +4,7 @@ between them."""
 import enum
 import uuid
 from datetime import datetime
+from decimal import Decimal
 from typing import Any
 
 from pgvector.sqlalchemy import Vector
@@ -13,6 +14,7 @@ from sqlalchemy import (
     Enum,
     ForeignKey,
     Index,
+    Numeric,
     SmallInteger,
     UniqueConstraint,
     false,
@@ -191,6 +193,29 @@ class Score(Base):
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     value: Mapped[int] = mapped_column(SmallInteger)
     comment: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class UsageKind(enum.StrEnum):
+    ANSWER = "answer"  # one answer: its tokens and what they cost
+    INGESTION = "ingestion"  # one accepted upload: its pages
+
+
+class UsageEvent(Base):
+    """What was spent, kept apart from what a user can delete. The budgets are sums over this
+    table, so deleting a conversation, a PDF or the account gives nothing back. Rows are only
+    ever added."""
+
+    __tablename__ = "usage_events"
+    __table_args__ = (Index(None, "user_id", "created_at"), Index(None, "kind", "created_at"))
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    # Null once the account is deleted: what it spent still counts towards the global caps.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    kind: Mapped[UsageKind] = mapped_column(_enum(UsageKind, "usage_kind"))
+    tokens: Mapped[int] = mapped_column(server_default="0")
+    pages: Mapped[int] = mapped_column(server_default="0")
+    cost_usd: Mapped[Decimal] = mapped_column(Numeric(12, 6), server_default="0")
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
 

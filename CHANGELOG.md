@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Production now refuses to start with a `PUBLIC_BASE_URL` that is not `https://`, or with no sign-in method enabled.
 
 ### Fixed
+- Deleting a conversation or a PDF gave back the tokens and the cost of its answers, so the daily token budget and the monthly cap could be reset by deleting. Both are now read from an append-only usage ledger (`usage_events`, migration `0003`, filled from the answers that exist), which a delete does not shorten.
 - The limit on sign-in attempts counted every visitor behind a reverse proxy as one client, so a handful of requests could lock everyone out. It now uses the client address, read from `X-Forwarded-For` when the peer is in `TRUSTED_PROXIES`, like the limit on every other request.
 
 ## [1.0.0] - 2026-12-02

@@ -175,6 +175,33 @@ async def test_another_users_conversation_does_not_exist_for_them(
     assert response.status_code == 404
 
 
+async def test_deleting_a_conversation_gives_none_of_its_tokens_back(
+    client: httpx.AsyncClient, ana: Account, pdf_id: str, conversation_id: str, app: FastAPI
+) -> None:
+    app.state.settings.user_daily_token_budget = 1
+    assert (await ask(client, ana, conversation_id, "How many retries?")).status_code == 201
+    used = (await client.get("/api/v1/usage/me", headers=ana.headers)).json()
+
+    await client.delete(f"/api/v1/conversations/{conversation_id}", headers=ana.headers)
+    fresh = await client.post(f"/api/v1/pdfs/{pdf_id}/conversations", json={}, headers=ana.headers)
+    refused = await ask(client, ana, fresh.json()["id"], "And now?")
+
+    assert (await client.get("/api/v1/usage/me", headers=ana.headers)).json() == used
+    assert (refused.status_code, slug(refused)) == (429, "budget-exceeded")
+
+
+async def test_deleting_the_pdf_leaves_what_it_cost_counted(
+    client: httpx.AsyncClient, ana: Account, pdf_id: str, conversation_id: str
+) -> None:
+    await ask(client, ana, conversation_id, "How many retries?")
+    used = (await client.get("/api/v1/usage/me", headers=ana.headers)).json()
+
+    deleted = await client.delete(f"/api/v1/pdfs/{pdf_id}", headers=ana.headers)
+
+    assert deleted.status_code == 204 and used["month"]["cost_usd"] > 0
+    assert (await client.get("/api/v1/usage/me", headers=ana.headers)).json() == used
+
+
 async def test_usage_me_sums_the_answers_of_the_caller_only(
     client: httpx.AsyncClient, ana: Account, conversation_id: str, sign_up: SignUp
 ) -> None:

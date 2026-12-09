@@ -18,7 +18,8 @@ from docchat.api.schemas.messages import (
     UsagePeriod,
 )
 from docchat.db.models import Message
-from docchat.db.repositories.messages import MessageWithScore, UsageTotals
+from docchat.db.repositories.messages import MessageWithScore
+from docchat.db.repositories.usage import UsageTotals
 from docchat.observability.metrics import SSE_ACTIVE_STREAMS
 
 # sse-starlette sends a comment line this often, so proxies do not close an idle stream.
