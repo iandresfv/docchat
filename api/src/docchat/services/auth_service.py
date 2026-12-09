@@ -1,4 +1,5 @@
-"""Sign-up, sign-in, refresh rotation and sign-out."""
+"""Sign-up, sign-in (with a password or through an identity provider), refresh rotation and
+sign-out."""
 
 import uuid
 from dataclasses import dataclass
@@ -19,7 +20,8 @@ from docchat.core.security import (
     verify_password,
 )
 from docchat.core.settings import Settings
-from docchat.db.models import User
+from docchat.db.models import IdentityProvider, User
+from docchat.db.repositories.identities import IdentityRepository
 from docchat.db.repositories.refresh_tokens import RefreshTokenRepository
 from docchat.db.repositories.users import UserRepository
 
@@ -38,6 +40,23 @@ class SignedIn:
     tokens: IssuedTokens
 
 
+@dataclass(frozen=True, slots=True)
+class ProviderProfile:
+    """Who an identity provider says has just signed in. `subject` is the provider's own id for
+    the account, and `email` an address the provider has verified: whoever builds a profile
+    must refuse an unverified one."""
+
+    provider: IdentityProvider
+    subject: str
+    email: str
+    name: str | None = None
+    avatar_url: str | None = None
+
+
+class EmailNotLinkable(Conflict):
+    """The profile's email belongs to an account nobody has proved they own."""
+
+
 class AuthService:
     """Each method is one transaction: it commits before returning."""
 
@@ -46,11 +65,13 @@ class AuthService:
         *,
         session: AsyncSession,
         users: UserRepository,
+        identities: IdentityRepository,
         tokens: RefreshTokenRepository,
         settings: Settings,
     ) -> None:
         self._session = session
         self._users = users
+        self._identities = identities
         self._tokens = tokens
         self._settings = settings
 
@@ -73,9 +94,62 @@ class AuthService:
         if user is None or not await run_in_threadpool(verify_password, password, hashed):
             # One message for both cases: which emails exist is not the client's business.
             raise Unauthorized("Invalid email or password.")
+        user.last_login_at = datetime.now(UTC)
         tokens = await self._issue(user.id, family_id=uuid.uuid4())
         await self._session.commit()
         return SignedIn(user, tokens)
+
+    async def signin_with_provider(self, profile: ProviderProfile) -> SignedIn:
+        """Sign in the user behind a provider account, creating the user on a first visit.
+
+        A provider account seen before signs in its user, whatever its email is now. A new one
+        joins the user who already holds its email when that address is verified (the same
+        person arriving through a second provider), and otherwise creates a user. Raises
+        `EmailNotLinkable` when the address belongs to a password account that never proved
+        it: joining it would hand the account to whoever signed up with someone else's email.
+        """
+        try:
+            user = await self._user_for(profile)
+        except IntegrityError:
+            # The same first visit ran twice at once and the other one won: its rows are there.
+            await self._session.rollback()
+            user = await self._user_for(profile)
+        user.name = profile.name or user.name
+        user.avatar_url = profile.avatar_url or user.avatar_url
+        tokens = await self._issue(user.id, family_id=uuid.uuid4())
+        await self._session.commit()
+        logger.info("auth.provider_signin", user_id=str(user.id), provider=profile.provider.value)
+        return SignedIn(user, tokens)
+
+    async def _user_for(self, profile: ProviderProfile) -> User:
+        now = datetime.now(UTC)
+        identity = await self._identities.find(profile.provider, profile.subject)
+        if identity is not None:
+            user = await self._users.get(identity.user_id)
+            if user is None:  # deleted between the two queries
+                raise Unauthorized("The account no longer exists.")
+            identity.email = profile.email
+            identity.last_login_at = now
+        else:
+            user = await self._users.by_email(profile.email)
+            if user is None:
+                user = await self._users.add(
+                    email=profile.email, password_hash=None, email_verified=True
+                )
+                logger.info("auth.signup", user_id=str(user.id), provider=profile.provider.value)
+            elif not user.email_verified:
+                raise EmailNotLinkable(
+                    "That email already has an account that signs in with a password."
+                )
+            await self._identities.add(
+                user_id=user.id,
+                provider=profile.provider,
+                subject=profile.subject,
+                email=profile.email,
+                last_login_at=now,
+            )
+        user.last_login_at = now
+        return user
 
     async def refresh(self, refresh_token: str | None) -> IssuedTokens:
         """Exchange a refresh token for a new access token and the next refresh token."""

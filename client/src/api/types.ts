@@ -11,6 +11,14 @@ export interface User {
   created_at: Timestamp
 }
 
+export type IdentityProvider = "google" | "github"
+
+/** How this deployment lets people sign in. */
+export interface SignInMethods {
+  password: boolean
+  oauth: IdentityProvider[]
+}
+
 export interface Credentials {
   email: string
   password: string

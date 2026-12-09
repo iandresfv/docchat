@@ -45,13 +45,20 @@ in the dev overlay is secret. `make k8s-delete` removes the namespace and its vo
 
    `overlays/prod/external-secret.example.yaml` shows them as `ExternalSecret`s.
 4. **Configuration.** Replace the example hosts in `kustomization.yaml` and `ingress.yaml`
-   (`CORS_ALLOWED_ORIGINS`, `S3_PUBLIC_ENDPOINT_URL`, the Ingress host) and set
-   `TRUSTED_PROXIES` to the ingress controller's pod CIDR. The API refuses to start in
-   production with the development JWT secret or without `COOKIE_SECURE=true`.
-5. **Vector store.** pgvector needs nothing: the migrations create the `chunks` table and its
+   (`CORS_ALLOWED_ORIGINS`, `PUBLIC_BASE_URL`, `API_PUBLIC_URL`, `S3_PUBLIC_ENDPOINT_URL`, the
+   Ingress host) and set `TRUSTED_PROXIES` to the ingress controller's pod CIDR. The API
+   refuses to start in production with the development JWT secret, without
+   `COOKIE_SECURE=true` or with a public URL that is not `https://`.
+5. **Sign-in.** Email and password work out of the box. For Google or GitHub, create an OAuth
+   client at the provider with the callback URL
+   `<API_PUBLIC_URL>/api/v1/auth/oauth/<google|github>/callback`, and add its
+   `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` (or the `GITHUB_` pair) to `docchat-api-keys`.
+   A public deployment sets `AUTH_PASSWORD_ENABLED=false`, so that every account has an email
+   a provider verified.
+6. **Vector store.** pgvector needs nothing: the migrations create the `chunks` table and its
    HNSW index. Pinecone needs an index named `PINECONE_INDEX_NAME` with 1024 dimensions, cosine
    metric, serverless on aws/us-east-1.
-6. **Langfuse.** A project in Langfuse Cloud (or a self-hosted one through
+7. **Langfuse.** A project in Langfuse Cloud (or a self-hosted one through
    `LANGFUSE_BASE_URL`) and its API keys. Langfuse prices the Claude models itself; the app's own
    cost accounting (`core/pricing.py`) remains the reference.
 

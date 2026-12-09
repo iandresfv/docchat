@@ -30,6 +30,10 @@ configMapGenerator:
       - APP_ENV=production
       - COOKIE_SECURE=true
       - CORS_ALLOWED_ORIGINS=https://docchat.example.com
+      # Where the app and this API are reached: a provider sign-in calls back at the API's
+      # host and ends at the app's.
+      - PUBLIC_BASE_URL=https://docchat.example.com
+      - API_PUBLIC_URL=https://api.docchat.example.com
       - S3_PUBLIC_ENDPOINT_URL=https://files.docchat.example.com
       # ingress-nginx's pods: their X-Forwarded-For is believed, nobody else's.
       - TRUSTED_PROXIES=10.0.0.0/8

@@ -4,6 +4,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
+from docchat.db.models import IdentityProvider
+
 
 class SignupRequest(BaseModel):
     email: EmailStr
@@ -29,6 +31,11 @@ class UserOut(BaseModel):
     name: str | None
     avatar_url: str | None
     created_at: datetime
+
+
+class SignInMethods(BaseModel):
+    password: bool = Field(description="Whether sign-up and sign-in with a password are on.")
+    oauth: list[IdentityProvider] = Field(description="The identity providers on offer.")
 
 
 class AccessTokenResponse(BaseModel):

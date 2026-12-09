@@ -10,6 +10,7 @@
 """
 
 import hashlib
+import hmac
 import secrets
 import uuid
 from dataclasses import dataclass
@@ -74,6 +75,13 @@ def decode_access_token(token: str, settings: Settings) -> uuid.UUID:
         raise Unauthorized("The access token has expired.") from exc
     except (jwt.InvalidTokenError, ValueError) as exc:
         raise Unauthorized("The access token is invalid.") from exc
+
+
+def derived_key(settings: Settings, purpose: str) -> str:
+    """A key for one purpose, derived from JWT_SECRET: one secret to keep, and nothing signed
+    with a derived key can pass for an access token or for another purpose's value."""
+    secret = settings.jwt_secret.get_secret_value().encode()
+    return hmac.new(secret, purpose.encode(), hashlib.sha256).hexdigest()
 
 
 def new_refresh_token() -> str:

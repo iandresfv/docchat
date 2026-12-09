@@ -223,6 +223,8 @@ Base path `/api/v1`, bearer auth unless noted. Errors follow
 | Method        | Endpoint                               | Description                                  |
 | ------------- | -------------------------------------- | -------------------------------------------- |
 | `POST`        | `/auth/signup` · `/auth/signin`        | Create account / sign in (public)            |
+| `GET`         | `/auth/providers`                      | The sign-in methods on offer (public)        |
+| `GET`         | `/auth/oauth/{provider}/start`         | Sign in with Google or GitHub (a redirect)   |
 | `POST`        | `/auth/refresh` · `/auth/signout`      | Rotate the refresh cookie / revoke it        |
 | `GET` `POST`  | `/pdfs`                                | List · upload (multipart, async ingestion)   |
 | `GET` `DELETE`| `/pdfs/{id}`                           | Detail with presigned download URL · delete  |
