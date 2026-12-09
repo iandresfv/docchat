@@ -1,5 +1,6 @@
 """`/api/v1/auth`: the access token travels in the body, the refresh token in an HttpOnly
-cookie the browser sends only to these paths."""
+cookie the browser sends only to these paths. Sign-in through an identity provider is in
+`routes/oauth.py`."""
 
 from typing import Annotated
 
@@ -8,13 +9,16 @@ from fastapi import APIRouter, Cookie, Depends, Response, status
 from docchat.api.deps import (
     AuthServiceDep,
     CurrentUserId,
+    IdentityProvidersDep,
     OptionalUserId,
     SettingsDep,
     limit_auth_attempts,
+    require_password_auth,
 )
 from docchat.api.schemas.auth import (
     AccessTokenResponse,
     AuthResponse,
+    SignInMethods,
     SigninRequest,
     SignoutRequest,
     SignupRequest,
@@ -31,7 +35,7 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE)]
 
 
-def _set_refresh_cookie(response: Response, tokens: IssuedTokens, settings: Settings) -> None:
+def set_refresh_cookie(response: Response, tokens: IssuedTokens, settings: Settings) -> None:
     response.set_cookie(
         REFRESH_COOKIE,
         tokens.refresh_token,
@@ -51,28 +55,37 @@ def _auth_response(signed_in: SignedIn) -> AuthResponse:
     )
 
 
+@router.get("/providers")
+async def sign_in_methods(settings: SettingsDep, providers: IdentityProvidersDep) -> SignInMethods:
+    """How this deployment lets people sign in. A provider signs in at
+    `/auth/oauth/{provider}/start`, which the browser navigates to."""
+    return SignInMethods(password=settings.auth_password_enabled, oauth=providers.enabled)
+
+
 @router.post(
     "/signup",
     status_code=status.HTTP_201_CREATED,
-    dependencies=[Depends(limit_auth_attempts)],
-    responses=problems(409, 422, 429),
+    dependencies=[Depends(require_password_auth), Depends(limit_auth_attempts)],
+    responses=problems(404, 409, 422, 429),
 )
 async def signup(
     body: SignupRequest, response: Response, auth: AuthServiceDep, settings: SettingsDep
 ) -> AuthResponse:
     signed_in = await auth.signup(body.email, body.password)
-    _set_refresh_cookie(response, signed_in.tokens, settings)
+    set_refresh_cookie(response, signed_in.tokens, settings)
     return _auth_response(signed_in)
 
 
 @router.post(
-    "/signin", dependencies=[Depends(limit_auth_attempts)], responses=problems(401, 422, 429)
+    "/signin",
+    dependencies=[Depends(require_password_auth), Depends(limit_auth_attempts)],
+    responses=problems(401, 404, 422, 429),
 )
 async def signin(
     body: SigninRequest, response: Response, auth: AuthServiceDep, settings: SettingsDep
 ) -> AuthResponse:
     signed_in = await auth.signin(body.email, body.password)
-    _set_refresh_cookie(response, signed_in.tokens, settings)
+    set_refresh_cookie(response, signed_in.tokens, settings)
     return _auth_response(signed_in)
 
 
@@ -83,7 +96,7 @@ async def refresh(
     """Rotate the refresh cookie and return a new access token. A refresh token works once;
     presenting a used one revokes every token from that sign-in."""
     tokens = await auth.refresh(token)
-    _set_refresh_cookie(response, tokens, settings)
+    set_refresh_cookie(response, tokens, settings)
     return AccessTokenResponse(
         access_token=tokens.access.token, expires_in=tokens.access.expires_in
     )

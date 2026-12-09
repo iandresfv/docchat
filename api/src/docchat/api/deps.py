@@ -14,14 +14,16 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from docchat.adapters.pdf.pypdf_extractor import PypdfExtractor
+from docchat.api.oauth import IdentityProviders
 from docchat.api.resources import Resources
-from docchat.core.errors import Unauthorized
+from docchat.core.errors import NotFound, Unauthorized
 from docchat.core.rate_limit import RateLimiter
 from docchat.core.security import decode_access_token
 from docchat.core.settings import Settings
 from docchat.core.throttle import scope_client_ip, trusted_networks
 from docchat.db.repositories.conversations import ConversationRepository
 from docchat.db.repositories.experiments import ExperimentRepository
+from docchat.db.repositories.identities import IdentityRepository
 from docchat.db.repositories.messages import MessageRepository
 from docchat.db.repositories.pdfs import PdfRepository
 from docchat.db.repositories.refresh_tokens import RefreshTokenRepository
@@ -46,8 +48,14 @@ def get_resources(request: Request) -> Resources:
     return resources
 
 
+def get_identity_providers(request: Request) -> IdentityProviders:
+    providers: IdentityProviders = request.app.state.identity_providers
+    return providers
+
+
 SettingsDep = Annotated[Settings, Depends(get_settings)]
 ResourcesDep = Annotated[Resources, Depends(get_resources)]
+IdentityProvidersDep = Annotated[IdentityProviders, Depends(get_identity_providers)]
 
 
 async def get_session(resources: ResourcesDep) -> AsyncIterator[AsyncSession]:
@@ -89,6 +97,7 @@ def get_auth_service(session: SessionDep, settings: SettingsDep) -> AuthService:
     return AuthService(
         session=session,
         users=UserRepository(session),
+        identities=IdentityRepository(session),
         tokens=RefreshTokenRepository(session),
         settings=settings,
     )
@@ -189,6 +198,11 @@ async def limit_auth_attempts(
     await RateLimiter(resources.redis).hit(
         f"auth:{address}", limit=settings.rate_limit_auth_per_min, window_seconds=60
     )
+
+
+def require_password_auth(settings: SettingsDep) -> None:
+    if not settings.auth_password_enabled:
+        raise NotFound("Sign-in with a password is not enabled here.")
 
 
 async def limit_uploads(

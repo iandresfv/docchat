@@ -62,6 +62,46 @@ def test_production_refuses_an_insecure_refresh_cookie() -> None:
         )
 
 
+@pytest.mark.parametrize(
+    ("variable", "urls"),
+    [
+        ("PUBLIC_BASE_URL", {"public_base_url": "http://docchat.example.com"}),
+        (
+            "API_PUBLIC_URL",
+            {
+                "public_base_url": "https://docchat.example.com",
+                "api_public_url": "http://api.docchat.example.com",
+            },
+        ),
+    ],
+)
+def test_production_needs_https_public_urls(variable: str, urls: dict[str, str]) -> None:
+    with pytest.raises(ValidationError, match=variable):
+        Settings(
+            _env_file=None,
+            app_env="production",
+            jwt_secret=SecretStr("x" * 48),
+            cookie_secure=True,
+            **urls,  # type: ignore[arg-type]
+        )
+
+
+def test_an_identity_provider_is_offered_once_both_of_its_values_are_set() -> None:
+    settings = Settings(
+        _env_file=None,
+        google_client_id="google-id",
+        github_client_id="github-id",
+        github_client_secret=SecretStr("github-secret"),
+    )
+
+    assert settings.identity_providers == ["github"]
+
+
+def test_a_deployment_where_nobody_could_sign_in_is_refused() -> None:
+    with pytest.raises(ValidationError, match="No sign-in method"):
+        Settings(_env_file=None, auth_password_enabled=False)
+
+
 def test_arms_are_read_comma_separated(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("RETRIEVER_ARMS", "mmr_k4, sim_k4")
 

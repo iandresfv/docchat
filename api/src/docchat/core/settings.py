@@ -70,7 +70,21 @@ class Settings(BaseSettings):
     jwt_refresh_ttl_seconds: int = Field(default=7 * 24 * 3600, gt=0)
     # Send the refresh cookie over HTTPS only. Required in production.
     cookie_secure: bool = False
-    # Sign-up and sign-in attempts per minute, per peer address of the connection.
+    # Sign-up and sign-in with an email and a password. A public deployment turns it off and
+    # takes accounts only from the identity providers below.
+    auth_password_enabled: bool = True
+    # The origin browsers reach the app at (scheme and host, no path). A provider sign-in ends
+    # there, and its callback URL is built from it, never from a request's Host header.
+    public_base_url: str = "http://localhost:5173"
+    # The origin browsers reach this API at, when it is served from a host of its own; unset,
+    # the app's origin proxies /api and the callback URL uses PUBLIC_BASE_URL.
+    api_public_url: str | None = None
+    # OAuth clients. A provider is offered once both of its values are set.
+    google_client_id: str | None = None
+    google_client_secret: SecretStr | None = None
+    github_client_id: str | None = None
+    github_client_secret: SecretStr | None = None
+    # Sign-up, sign-in and provider sign-in attempts per minute, per client address.
     rate_limit_auth_per_min: int = Field(default=5, gt=0)
     # PDF uploads per user and hour.
     rate_limit_uploads_per_hour: int = Field(default=10, gt=0)
@@ -158,7 +172,35 @@ class Settings(BaseSettings):
             raise ValueError("JWT_SECRET must be set to at least 32 random bytes in production")
         if not self.cookie_secure:
             raise ValueError("COOKIE_SECURE must be true in production")
+        for name, url in (
+            ("PUBLIC_BASE_URL", self.public_base_url),
+            ("API_PUBLIC_URL", self.api_public_url),
+        ):
+            if url is not None and not url.startswith("https://"):
+                raise ValueError(f"{name} must be an https:// origin in production")
         return self
+
+    @model_validator(mode="after")
+    def someone_can_sign_in(self) -> Self:
+        if not self.auth_password_enabled and not self.identity_providers:
+            raise ValueError(
+                "No sign-in method: set AUTH_PASSWORD_ENABLED=true or an OAuth client "
+                "(GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET, or the GITHUB_ pair)"
+            )
+        return self
+
+    @property
+    def identity_providers(self) -> list[str]:
+        """The providers with a complete OAuth client, in the order they are offered."""
+        clients = {
+            "google": (self.google_client_id, self.google_client_secret),
+            "github": (self.github_client_id, self.github_client_secret),
+        }
+        return [
+            name
+            for name, (client_id, secret) in clients.items()
+            if client_id and secret is not None and secret.get_secret_value()
+        ]
 
     @model_validator(mode="after")
     def pgvector_matches_the_schema(self) -> Self:

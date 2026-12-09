@@ -59,6 +59,28 @@
         }
       }
     },
+    "/api/v1/auth/providers": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Sign In Methods",
+        "description": "How this deployment lets people sign in. A provider signs in at\n`/auth/oauth/{provider}/start`, which the browser navigates to.",
+        "operationId": "sign_in_methods_api_v1_auth_providers_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SignInMethods"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/auth/signup": {
       "post": {
         "tags": [
@@ -83,6 +105,17 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AuthResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
                 }
               }
             }
@@ -153,6 +186,17 @@
           },
           "401": {
             "description": "Unauthorized",
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
             "content": {
               "application/problem+json": {},
               "application/json": {
@@ -347,6 +391,110 @@
             "HTTPBearer": []
           }
         ]
+      }
+    },
+    "/api/v1/auth/oauth/{provider}/start": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Start",
+        "description": "Send the browser to the provider's consent page. `returnTo` is the path inside the app\nto land on after signing in.",
+        "operationId": "start_api_v1_auth_oauth__provider__start_get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdentityProvider"
+            }
+          },
+          {
+            "name": "returnTo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "/",
+              "title": "Returnto"
+            }
+          }
+        ],
+        "responses": {
+          "302": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
+      }
+    },
+    "/api/v1/auth/oauth/{provider}/callback": {
+      "get": {
+        "tags": [
+          "auth"
+        ],
+        "summary": "Oauth Callback",
+        "description": "Where the provider sends the browser back. Signs the user in, creating the account on a\nfirst visit, sets the refresh cookie and redirects into the app.",
+        "operationId": "oauth_callback_api_v1_auth_oauth__provider__callback_get",
+        "parameters": [
+          {
+            "name": "provider",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/IdentityProvider"
+            }
+          }
+        ],
+        "responses": {
+          "303": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/problem+json": {},
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          }
+        }
       }
     },
     "/api/v1/pdfs": {
@@ -1861,6 +2009,14 @@
         ],
         "title": "HealthResponse"
       },
+      "IdentityProvider": {
+        "type": "string",
+        "enum": [
+          "google",
+          "github"
+        ],
+        "title": "IdentityProvider"
+      },
       "MarginalStats": {
         "properties": {
           "scores": {
@@ -2518,6 +2674,29 @@
           "assistant_message"
         ],
         "title": "SendMessageResponse"
+      },
+      "SignInMethods": {
+        "properties": {
+          "password": {
+            "type": "boolean",
+            "title": "Password",
+            "description": "Whether sign-up and sign-in with a password are on."
+          },
+          "oauth": {
+            "items": {
+              "$ref": "#/components/schemas/IdentityProvider"
+            },
+            "type": "array",
+            "title": "Oauth",
+            "description": "The identity providers on offer."
+          }
+        },
+        "type": "object",
+        "required": [
+          "password",
+          "oauth"
+        ],
+        "title": "SignInMethods"
       },
       "SigninRequest": {
         "properties": {
