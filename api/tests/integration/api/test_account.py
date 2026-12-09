@@ -76,8 +76,9 @@ async def test_what_the_account_spent_stays_in_the_ledger_without_it(
 
     async with database.session() as session:
         events = list(await session.scalars(select(UsageEvent)))
-    assert [(e.user_id, e.tokens) for e in events] == [(None, 120)]
-    assert events[0].cost_usd > 0
+    rows = sorted((e.kind, e.user_id, e.tokens, e.pages) for e in events)
+    assert rows == [("answer", None, 120, 0), ("ingestion", None, 0, 1)]
+    assert sum(e.cost_usd for e in events) > 0
 
 
 async def test_deleting_needs_a_signed_in_user(client: httpx.AsyncClient) -> None:

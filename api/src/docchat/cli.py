@@ -26,6 +26,7 @@ from docchat.core.logging import configure_logging
 from docchat.core.settings import MissingSetting, Settings, get_settings
 from docchat.db.models import Conversation, Message, MessageRole, Pdf, PdfStatus, Score
 from docchat.db.repositories.pdfs import PdfRepository
+from docchat.db.repositories.usage import UsageRepository
 from docchat.db.repositories.users import UserRepository
 from docchat.db.session import Database
 from docchat.evals.corpus import CachedEmbeddings, Corpus, build_corpus, load_golden
@@ -161,6 +162,7 @@ async def _upload(
             service = PdfService(
                 session=session,
                 pdfs=PdfRepository(session),
+                usage=UsageRepository(session),
                 storage=build_storage(settings),
                 extractor=PypdfExtractor(),
                 queue=queue,

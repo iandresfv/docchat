@@ -23,6 +23,12 @@ class PdfRepository:
         await self._session.flush()
         return pdf
 
+    async def stored_bytes(self, user_id: uuid.UUID) -> int:
+        total = await self._session.scalar(
+            select(func.coalesce(func.sum(Pdf.size_bytes), 0)).where(Pdf.user_id == user_id)
+        )
+        return int(total or 0)
+
     async def all_owned(self, user_id: uuid.UUID) -> list[Pdf]:
         return list(await self._session.scalars(select(Pdf).where(Pdf.user_id == user_id)))
 

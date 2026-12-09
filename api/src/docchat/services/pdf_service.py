@@ -9,6 +9,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
 from docchat.core.errors import (
+    BudgetExceeded,
+    Conflict,
     NotFound,
     PayloadTooLarge,
     PdfTooLarge,
@@ -18,6 +20,7 @@ from docchat.core.errors import (
 from docchat.core.settings import Settings
 from docchat.db.models import Pdf, PdfStatus
 from docchat.db.repositories.pdfs import PdfRepository
+from docchat.db.repositories.usage import UsageRepository
 from docchat.ports.object_storage import ObjectStorage
 from docchat.ports.pdf_extractor import PdfExtractor
 from docchat.ports.task_queue import TaskQueue
@@ -49,6 +52,7 @@ class PdfService:
         *,
         session: AsyncSession,
         pdfs: PdfRepository,
+        usage: UsageRepository,
         storage: ObjectStorage,
         extractor: PdfExtractor,
         queue: TaskQueue,
@@ -57,6 +61,7 @@ class PdfService:
     ) -> None:
         self._session = session
         self._pdfs = pdfs
+        self._usage = usage
         self._storage = storage
         self._extractor = extractor
         self._queue = queue
@@ -83,6 +88,7 @@ class PdfService:
                 f"The PDF has {pages} pages; the limit is {self._settings.max_pdf_pages}."
             )
         file.seek(0)
+        await self._admit(user_id, pages=pages, size=size)
 
         pdf_id = uuid.uuid4()
         key = f"pdfs/{user_id}/{pdf_id}.pdf"
@@ -99,6 +105,7 @@ class PdfService:
                 status=PdfStatus.PENDING,
             )
         )
+        self._usage.add_ingestion(user_id, pages=pages)
         # Committed before queueing: the worker may pick the task up at once, and must find
         # the row.
         await self._session.commit()
@@ -142,11 +149,44 @@ class PdfService:
         await self._session.commit()
         logger.info("pdf.deleted", pdf_id=str(pdf_id))
 
+    async def _admit(self, user_id: uuid.UUID, *, pages: int, size: int) -> None:
+        """Raises `Conflict` past the user's storage, and `BudgetExceeded` past the pages the
+        user, or everyone, may upload today. Pages count when accepted, so deleting a PDF gives
+        none back: its embeddings were paid for."""
+        settings = self._settings
+        stored = await self._pdfs.stored_bytes(user_id)
+        if stored + size > settings.user_storage_bytes:
+            raise Conflict(
+                f"Your documents take {_megabytes(stored)} of your "
+                f"{_megabytes(settings.user_storage_bytes)}: delete some to upload this one."
+            )
+        now = datetime.now(UTC)
+        day = now.replace(hour=0, minute=0, second=0, microsecond=0)
+        retry_after = int((day + timedelta(days=1) - now).total_seconds()) + 1
+        mine = await self._usage.pages_since(day, user_id=user_id)
+        if mine + pages > settings.user_daily_pages:
+            raise BudgetExceeded(
+                f"You have uploaded {mine} of today's {settings.user_daily_pages} pages: "
+                "this one would pass the limit. Come back after midnight UTC.",
+                retry_after=retry_after,
+            )
+        cap = settings.global_daily_pages
+        if cap and await self._usage.pages_since(day) + pages > cap:
+            raise BudgetExceeded(
+                "This deployment has indexed all the pages it can today: uploads resume after "
+                "midnight UTC.",
+                retry_after=retry_after,
+            )
+
     async def _owned(self, user_id: uuid.UUID, pdf_id: uuid.UUID) -> Pdf:
         pdf = await self._pdfs.get_owned(user_id, pdf_id)
         if pdf is None:
             raise NotFound(f"PDF {pdf_id} does not exist.")
         return pdf
+
+
+def _megabytes(size: int) -> str:
+    return f"{size / 1024 / 1024:.0f} MB"
 
 
 def _clean_name(filename: str) -> str:

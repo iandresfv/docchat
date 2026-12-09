@@ -127,6 +127,7 @@ def get_pdf_service(
     return PdfService(
         session=session,
         pdfs=PdfRepository(session),
+        usage=UsageRepository(session),
         storage=resources.storage,
         extractor=PypdfExtractor(),
         queue=resources.queue,
