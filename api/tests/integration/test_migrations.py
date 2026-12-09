@@ -8,7 +8,16 @@ from sqlalchemy.exc import IntegrityError
 from docchat.db.base import Base
 from docchat.migrations import alembic_config
 
-TABLES = {"users", "refresh_tokens", "pdfs", "conversations", "messages", "scores", "chunks"}
+TABLES = {
+    "users",
+    "user_identities",
+    "refresh_tokens",
+    "pdfs",
+    "conversations",
+    "messages",
+    "scores",
+    "chunks",
+}
 
 
 def test_the_migrations_create_every_table_the_models_declare(database_url: str) -> None:

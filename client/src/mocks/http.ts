@@ -63,9 +63,21 @@ export function authenticate(request: Request): User | Response {
       "Missing or expired access token."
     )
   }
-  return { id: user.id, email: user.email, created_at: user.created_at }
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatar_url: user.avatar_url,
+    created_at: user.created_at,
+  }
 }
 
 export function publicUser(user: User): User {
-  return { id: user.id, email: user.email, created_at: user.created_at }
+  return {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    avatar_url: user.avatar_url,
+    created_at: user.created_at,
+  }
 }

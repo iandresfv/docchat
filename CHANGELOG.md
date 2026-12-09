@@ -3,6 +3,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Accounts can carry a name, a picture URL and identities from external providers (a new `user_identities` table); `/auth/me` returns `name` and `avatar_url`.
+
 ### Fixed
 - The limit on sign-in attempts counted every visitor behind a reverse proxy as one client, so a handful of requests could lock everyone out. It now uses the client address, read from `X-Forwarded-For` when the peer is in `TRUSTED_PROXIES`, like the limit on every other request.
 

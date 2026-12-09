@@ -5,6 +5,9 @@ export type Timestamp = string
 export interface User {
   id: Uuid
   email: string
+  /** From the identity provider last signed in with; null for a password account. */
+  name: string | null
+  avatar_url: string | null
   created_at: Timestamp
 }
 

@@ -38,6 +38,8 @@ export const authHandlers = [
       id: uuid(),
       email,
       password: body.password,
+      name: null,
+      avatar_url: null,
       created_at: now(),
     }
     db().users.push(user)

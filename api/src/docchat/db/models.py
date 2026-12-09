@@ -15,6 +15,7 @@ from sqlalchemy import (
     Index,
     SmallInteger,
     UniqueConstraint,
+    false,
     func,
 )
 from sqlalchemy.dialects.postgresql import CITEXT
@@ -39,6 +40,11 @@ class MessageRole(enum.StrEnum):
     SYSTEM = "system"
 
 
+class IdentityProvider(enum.StrEnum):
+    GOOGLE = "google"
+    GITHUB = "github"
+
+
 def _enum(enum_class: type[enum.StrEnum], name: str) -> Enum:
     # A Postgres ENUM type that stores the values ("ready"), not the member names ("READY").
     return Enum(enum_class, name=name, values_callable=lambda e: [m.value for m in e])
@@ -50,8 +56,38 @@ class User(Base):
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # citext: compared case-insensitively, so "Ana@x.com" and "ana@x.com" are one account.
     email: Mapped[str] = mapped_column(CITEXT, unique=True)
-    password_hash: Mapped[str]
+    # True once an identity provider has vouched for the address; a password sign-up never is.
+    email_verified: Mapped[bool] = mapped_column(server_default=false())
+    # Null for an account that signs in only through an identity provider.
+    password_hash: Mapped[str | None]
+    # Profile, as the provider last reported it. The picture is its URL, never the image.
+    name: Mapped[str | None]
+    avatar_url: Mapped[str | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    last_login_at: Mapped[datetime | None]
+
+
+class UserIdentity(Base):
+    """A user's account at an identity provider.
+
+    The provider's own id for the account (`subject`) is the key, not the email: an address can
+    change hands, the id cannot. One user may hold an identity at each provider.
+    """
+
+    __tablename__ = "user_identities"
+    __table_args__ = (UniqueConstraint("provider", "subject"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    provider: Mapped[IdentityProvider] = mapped_column(_enum(IdentityProvider, "identity_provider"))
+    # Google's `sub` claim, GitHub's numeric user id.
+    subject: Mapped[str]
+    # The address the provider reported at the last sign-in.
+    email: Mapped[str] = mapped_column(CITEXT)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    last_login_at: Mapped[datetime | None]
 
 
 class RefreshToken(Base):

@@ -157,6 +157,8 @@ function seed(): MockDb {
       {
         id: DEMO_USER_ID,
         email: DEMO_USER.email,
+        name: null,
+        avatar_url: null,
         password: DEMO_USER.password,
         created_at: "2026-09-01T12:00:00Z",
       },
