@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import APIRouter, Cookie, Depends, Response, status
 
 from docchat.api.deps import (
+    AccountServiceDep,
     AuthServiceDep,
     CurrentUserId,
     IdentityProvidersDep,
@@ -118,3 +119,14 @@ async def signout(
 @router.get("/me", responses=problems(401))
 async def me(user_id: CurrentUserId, auth: AuthServiceDep) -> UserOut:
     return UserOut.model_validate(await auth.me(user_id))
+
+
+@router.delete("/me", status_code=status.HTTP_204_NO_CONTENT, responses=problems(401))
+async def delete_me(
+    response: Response, user_id: CurrentUserId, accounts: AccountServiceDep
+) -> None:
+    """Delete the account and everything in it: PDFs, their files and vectors, conversations,
+    scores and sessions. It cannot be undone. What its answers cost stays counted, without the
+    account, towards the deployment's monthly cap."""
+    await accounts.delete(user_id)
+    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH)

@@ -227,6 +227,7 @@ Base path `/api/v1`, bearer auth unless noted. Errors follow
 | `GET`         | `/auth/providers`                      | The sign-in methods on offer (public)        |
 | `GET`         | `/auth/oauth/{provider}/start`         | Sign in with Google or GitHub (a redirect)   |
 | `POST`        | `/auth/refresh` · `/auth/signout`      | Rotate the refresh cookie / revoke it        |
+| `GET` `DELETE`| `/auth/me`                             | The signed-in user · delete the account      |
 | `GET` `POST`  | `/pdfs`                                | List · upload (multipart, async ingestion)   |
 | `GET` `DELETE`| `/pdfs/{id}`                           | Detail with presigned download URL · delete  |
 | `GET` `POST`  | `/pdfs/{id}/conversations`             | List · create (optionally pinned to arms)    |

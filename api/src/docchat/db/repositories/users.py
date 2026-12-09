@@ -25,3 +25,7 @@ class UserRepository:
     async def by_email(self, email: str) -> User | None:
         # citext makes this comparison case-insensitive.
         return await self._session.scalar(select(User).where(User.email == email))
+
+    async def delete(self, user: User) -> None:
+        await self._session.delete(user)
+        await self._session.flush()

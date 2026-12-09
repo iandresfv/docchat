@@ -30,6 +30,7 @@ from docchat.db.repositories.refresh_tokens import RefreshTokenRepository
 from docchat.db.repositories.scores import ScoreRepository
 from docchat.db.repositories.usage import UsageRepository
 from docchat.db.repositories.users import UserRepository
+from docchat.services.account_service import AccountService
 from docchat.services.auth_service import AuthService
 from docchat.services.budget_service import BudgetService
 from docchat.services.chat_service import ChatService
@@ -105,6 +106,19 @@ def get_auth_service(session: SessionDep, settings: SettingsDep) -> AuthService:
 
 
 AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
+def get_account_service(session: SessionDep, resources: ResourcesDep) -> AccountService:
+    return AccountService(
+        session=session,
+        users=UserRepository(session),
+        pdfs=PdfRepository(session),
+        storage=resources.storage,
+        index=resources.index,
+    )
+
+
+AccountServiceDep = Annotated[AccountService, Depends(get_account_service)]
 
 
 def get_pdf_service(
