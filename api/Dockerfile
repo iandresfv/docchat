@@ -52,6 +52,9 @@ RUN groupadd --system --gid 65532 docchat \
     && useradd --system --uid 65532 --gid 65532 --no-create-home --home-dir /tmp \
         --shell /usr/sbin/nologin docchat
 COPY --from=builder /app/.venv /app/.venv
+# Where a Compose volume keeps uploaded PDFs (STORAGE_BACKEND=fs). A new named volume copies
+# this directory's owner, so the unprivileged user can write to it.
+RUN mkdir -p /data/storage && chown 65532:65532 /data/storage
 # The user has no home directory: caches (Voyage's tokenizer) go to /tmp, the one writable path
 # when the cluster mounts the root filesystem read-only.
 ENV PATH=/app/.venv/bin:$PATH \

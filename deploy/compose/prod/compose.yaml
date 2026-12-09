@@ -1,0 +1,138 @@
+# DocChat on one host: the production stack behind a Cloudflare Tunnel. No port is published:
+# cloudflared opens an outbound connection to Cloudflare and is the only way in. See README.md.
+#
+# DOCCHAT_VERSION picks the images (the release without its "v": 1.1.0); deploy.sh sets it.
+name: docchat
+
+x-api: &api
+  image: ghcr.io/iandresfv/docchat-api:${DOCCHAT_VERSION:?set DOCCHAT_VERSION, or run deploy.sh}
+  env_file: .env
+  environment:
+    APP_ENV: production
+    DATABASE_URL: postgresql+psycopg://docchat:${POSTGRES_PASSWORD:?}@postgres:5432/docchat
+    REDIS_URL: redis://redis:6379/0
+    CELERY_BROKER_URL: redis://redis:6379/1
+    VECTOR_STORE: pgvector
+    STORAGE_BACKEND: fs
+    FS_STORAGE_DIR: /data/storage
+    # nginx and cloudflared, the two proxies in front of the API: their X-Forwarded-For is
+    # believed, so limits count each visitor and not the proxy.
+    TRUSTED_PROXIES: 172.30.0.0/24
+  volumes:
+    - storage:/data/storage
+  logging: &logging
+    # Rotated by size: the privacy page promises only the most recent logs are kept.
+    driver: local
+    options: { max-size: 10m, max-file: "3" }
+  restart: unless-stopped
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.7-pg18-trixie
+    environment:
+      POSTGRES_USER: docchat
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: docchat
+    volumes:
+      - postgres:/var/lib/postgresql
+    healthcheck:
+      test: [CMD, pg_isready, -U, docchat, -d, docchat]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 768m
+    logging: *logging
+    restart: unless-stopped
+
+  redis:
+    image: redis:8.8-alpine
+    volumes:
+      - redis:/data
+    healthcheck:
+      test: [CMD, redis-cli, ping]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+    mem_limit: 128m
+    logging: *logging
+    restart: unless-stopped
+
+  # Run by deploy.sh before the new version starts, not by `up`.
+  migrate:
+    <<: *api
+    profiles: [tools]
+    command: [docchat, migrate, --wait=120]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *api
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 4
+    mem_limit: 768m
+
+  worker:
+    <<: *api
+    command:
+      - celery
+      - --app=docchat.worker.celery_app
+      - worker
+      - --queues=ingestion
+      - --pool=threads
+      - --concurrency=2
+      - --without-mingle
+      - --without-gossip
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+    mem_limit: 1g
+
+  client:
+    image: ghcr.io/iandresfv/docchat-client:${DOCCHAT_VERSION:?}
+    environment:
+      API_UPSTREAM: http://api:8000
+    depends_on:
+      api: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:8080/healthz]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+    mem_limit: 64m
+    logging: *logging
+    restart: unless-stopped
+
+  # The tunnel's public hostname points at http://client:8080 (set in Cloudflare).
+  cloudflared:
+    image: cloudflare/cloudflared:2026.12.0
+    command: [tunnel, --no-autoupdate, run]
+    environment:
+      TUNNEL_TOKEN: ${TUNNEL_TOKEN:?}
+    depends_on:
+      client: { condition: service_healthy }
+    mem_limit: 128m
+    logging: *logging
+    restart: unless-stopped
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+
+volumes:
+  postgres:
+  redis:
+  storage:

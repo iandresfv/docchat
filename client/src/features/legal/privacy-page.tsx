@@ -88,7 +88,8 @@ export function PrivacyPage() {
             </li>
             <li>
               <strong>Server logs:</strong> the address and path of each
-              request, kept for a few days to investigate errors and abuse.
+              request, kept to investigate errors and abuse. They are rotated,
+              so only the most recent remain.
             </li>
           </ul>
         </Section>

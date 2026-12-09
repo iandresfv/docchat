@@ -3,6 +3,7 @@
 ```
 deploy/
 ├── compose/                       Postgres, Redis and Garage for work without a cluster
+│   └── prod/                      the whole stack on one server, behind a Cloudflare Tunnel
 └── k8s/
     ├── base/                      api, worker, postgres, redis, garage, migrate and bucket Jobs
     ├── components/observability/  optional Prometheus + Grafana with two dashboards
@@ -25,7 +26,13 @@ make tilt-up                    # or OBSERVABILITY=1 make tilt-up for Prometheus
 Pinecone and Langfuse variables from `api/.env` into the Secret `docchat-api-keys`. Nothing else
 in the dev overlay is secret. `make k8s-delete` removes the namespace and its volumes.
 
-## Production
+## One server
+
+[`compose/prod/`](compose/prod/README.md) runs the whole stack with Docker Compose on a single
+host behind a Cloudflare Tunnel, with no port open, and deploys each release by itself. It is
+the cheapest way to run DocChat in public.
+
+## Production on Kubernetes
 
 ### Before the first deploy
 
