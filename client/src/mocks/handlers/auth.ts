@@ -93,6 +93,30 @@ export const authHandlers = [
     return new HttpResponse(null, { status: 204 })
   }),
 
+  http.delete(`${API}/auth/me`, async ({ request }) => {
+    await latency(300)
+    const user = authenticate(request)
+    if (user instanceof Response) return user
+    const data = db()
+    const pdfs = new Set(
+      data.pdfs.filter((p) => p.user_id === user.id).map((p) => p.id)
+    )
+    const conversations = new Set(
+      data.conversations.filter((c) => c.user_id === user.id).map((c) => c.id)
+    )
+    data.messages = data.messages.filter(
+      (m) => !conversations.has(m.conversation_id)
+    )
+    data.conversations = data.conversations.filter(
+      (c) => !conversations.has(c.id)
+    )
+    data.pdfs = data.pdfs.filter((p) => !pdfs.has(p.id))
+    data.users = data.users.filter((u) => u.id !== user.id)
+    persist()
+    refreshCookie.clear()
+    return new HttpResponse(null, { status: 204 })
+  }),
+
   http.get(`${API}/auth/me`, async ({ request }) => {
     await latency(100)
     const user = authenticate(request)

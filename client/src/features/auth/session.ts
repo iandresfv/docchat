@@ -61,6 +61,12 @@ export async function signOut(options?: { everywhere?: boolean }) {
   }
 }
 
+/** Deletes the account; the session ends only once the API has done it. */
+export async function deleteAccount() {
+  await authApi.deleteAccount()
+  useSession.getState().signedOut("deleted")
+}
+
 /** Only same-app absolute paths are accepted as `returnTo`. */
 export function safeReturnTo(value: string | null): string {
   if (!value?.startsWith("/") || value.startsWith("//")) return "/documents"

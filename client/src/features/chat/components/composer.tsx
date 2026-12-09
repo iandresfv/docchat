@@ -133,8 +133,12 @@ export function Composer({
           )}
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
-          <span className="max-sm:hidden">
-            Enter to send · Shift+Enter for a new line
+          <span>
+            <span className="max-sm:hidden">
+              Enter to send · Shift+Enter for a new line ·{" "}
+            </span>
+            Answers come from an AI model and can be wrong: check the cited
+            pages.
           </span>
           {value.length > COUNTER_FROM && (
             <span

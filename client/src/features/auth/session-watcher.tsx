@@ -14,6 +14,7 @@ export function SessionWatcher() {
   useEffect(() => {
     if (status !== "anonymous") return
     if (endReason === "expired") toast.error("Session expired")
+    if (endReason === "deleted") toast.success("Your account was deleted")
     const returnTo =
       endReason === "expired"
         ? `?returnTo=${encodeURIComponent(location.pathname + location.search)}`
