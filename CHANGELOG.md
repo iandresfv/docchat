@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ## [Unreleased]
 
 ### Added
+- Each release also publishes the client image, `ghcr.io/<owner>/docchat-client`, for amd64 and arm64.
 - Upload quotas: `USER_DAILY_PAGES` (1,000) and `GLOBAL_DAILY_PAGES` (5,000) bound the pages sent to the embeddings provider per UTC day, per user and for everyone (`429 budget-exceeded` with `Retry-After`), and `USER_STORAGE_BYTES` (200 MB) bounds what a user keeps (`409`). Pages count when an upload is accepted, so deleting a PDF gives none back. The upload dialog shows the API's message for each.
 - The client can delete the account from Settings, links a `/privacy` page from the sign-in page and from Settings, and says under the composer that answers come from an AI model and can be wrong.
 - `DELETE /api/v1/auth/me` deletes the account and everything in it: PDFs with their files and vectors, conversations, scores and sessions. What its answers cost stays in the usage ledger, without the account, so the monthly cap still counts it.
