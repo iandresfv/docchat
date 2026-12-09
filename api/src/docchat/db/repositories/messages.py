@@ -1,24 +1,16 @@
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
 
-from sqlalchemy import Integer, Numeric, and_, func, select
+from sqlalchemy import and_, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from docchat.db.models import Conversation, Message, MessageRole, Score
+from docchat.db.models import Conversation, Message, Score
 
 
 @dataclass(frozen=True, slots=True)
 class MessageWithScore:
     message: Message
     score: Score | None  # the viewing user's thumb on it, if any
-
-
-@dataclass(frozen=True, slots=True)
-class UsageTotals:
-    tokens: int
-    cost_usd: float
-    messages: int  # answers produced
 
 
 class MessageRepository:
@@ -78,37 +70,3 @@ class MessageRepository:
     async def delete(self, message: Message) -> None:
         await self._session.delete(message)
         await self._session.flush()
-
-    async def cost_since(self, since: datetime) -> float:
-        """What every user's answers since `since` cost, in USD: the global cap's measure."""
-        total = await self._session.scalar(
-            select(
-                func.coalesce(func.sum(Message.usage["cost_usd"].astext.cast(Numeric)), 0)
-            ).where(Message.role == MessageRole.ASSISTANT, Message.created_at >= since)
-        )
-        return float(total or 0)
-
-    async def usage_since(self, user_id: uuid.UUID, since: datetime) -> UsageTotals:
-        usage = Message.usage
-        row = (
-            await self._session.execute(
-                select(
-                    func.coalesce(
-                        func.sum(
-                            usage["input_tokens"].astext.cast(Integer)
-                            + usage["output_tokens"].astext.cast(Integer)
-                        ),
-                        0,
-                    ),
-                    func.coalesce(func.sum(usage["cost_usd"].astext.cast(Numeric)), 0),
-                    func.count(Message.id),
-                )
-                .join(Conversation, Conversation.id == Message.conversation_id)
-                .where(
-                    Conversation.user_id == user_id,
-                    Message.role == MessageRole.ASSISTANT,
-                    Message.created_at >= since,
-                )
-            )
-        ).one()
-        return UsageTotals(tokens=int(row[0]), cost_usd=float(row[1]), messages=int(row[2]))

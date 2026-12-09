@@ -33,6 +33,7 @@ from docchat.db.models import Message, MessageRole, PdfStatus
 from docchat.db.repositories.conversations import ConversationRepository
 from docchat.db.repositories.messages import MessageRepository
 from docchat.db.repositories.pdfs import PdfRepository
+from docchat.db.repositories.usage import UsageRepository
 from docchat.db.session import Database
 from docchat.observability.langfuse import Tracer, TurnTrace
 from docchat.observability.metrics import TTFT_SECONDS, record_usage
@@ -65,6 +66,7 @@ STREAM_MODES: list[Literal["custom", "messages", "updates"]] = ["custom", "messa
 
 @dataclass(frozen=True, slots=True)
 class PreparedTurn:
+    user_id: uuid.UUID
     question: Message
     history: list[Message]
     context: ChatContext
@@ -157,6 +159,7 @@ class ChatService:
                 trace_id, user_id, conversation_id, arms, {"pdf_id": str(conversation.pdf_id)}
             )
         return PreparedTurn(
+            user_id,
             question,
             history,
             context,
@@ -322,6 +325,13 @@ class ChatService:
         )
         async with self._database.session() as session:
             await MessageRepository(session).add(answer)
+            if draft.usage.model:
+                # With the answer, in one transaction. The ledger row outlives the conversation.
+                UsageRepository(session).add_answer(
+                    turn.user_id,
+                    tokens=draft.usage.input_tokens + draft.usage.output_tokens,
+                    cost_usd=draft.usage.cost_usd,
+                )
             await session.commit()
         record_usage(draft.usage)
         logger.info(

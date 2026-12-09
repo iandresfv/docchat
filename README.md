@@ -108,7 +108,8 @@ whole sign-in.
   queue and PDF extractor have one; the model does not, because LangChain's
   chat model interface already is that seam.
 - *Postgres is the source of truth.* Messages, usage and scores live in SQL;
-  memory, budgets and the experiment summary are computed from them.
+  memory and the experiment summary are computed from them, and the budgets
+  from a usage ledger that deleting a conversation does not shorten.
 
 ## Tech stack
 

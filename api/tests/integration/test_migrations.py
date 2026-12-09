@@ -16,6 +16,7 @@ TABLES = {
     "conversations",
     "messages",
     "scores",
+    "usage_events",
     "chunks",
 }
 
@@ -55,3 +56,49 @@ def test_emails_are_unique_regardless_of_case(database_url: str) -> None:
             connection.execute(insert, {"e": "ana@example.com"})
         connection.rollback()
     engine.dispose()
+
+
+def test_the_usage_ledger_starts_with_the_answers_that_exist(database_url: str) -> None:
+    config = alembic_config(database_url)
+    command.downgrade(config, "0002")
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        user_id, pdf_id, conversation_id = (
+            connection.execute(text("SELECT gen_random_uuid()")).scalar_one() for _ in range(3)
+        )
+        ids = {"u": user_id, "p": pdf_id, "c": conversation_id}
+        connection.execute(text("INSERT INTO users (id, email) VALUES (:u, 'a@example.com')"), ids)
+        connection.execute(
+            text(
+                "INSERT INTO pdfs (id, user_id, name, storage_key, size_bytes, status) "
+                "VALUES (:p, :u, 'a.pdf', 'k', 1, 'ready')"
+            ),
+            ids,
+        )
+        connection.execute(
+            text(
+                "INSERT INTO conversations (id, pdf_id, user_id, title, llm, retriever, memory, "
+                "pinned) VALUES (:c, :p, :u, 't', 'l', 'r', 'm', false)"
+            ),
+            ids,
+        )
+        connection.execute(
+            text(
+                "INSERT INTO messages (id, conversation_id, seq, role, content, usage) VALUES "
+                "(gen_random_uuid(), :c, 1, 'human', 'q', 'null'), "
+                "(gen_random_uuid(), :c, 2, 'assistant', 'a', "
+                """ '{"input_tokens": 100, "output_tokens": 20, "cost_usd": 0.00012}')"""
+            ),
+            ids,
+        )
+
+    command.upgrade(config, "head")
+
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text("SELECT user_id, kind, tokens, pages, cost_usd FROM usage_events")
+        ).all()
+    engine.dispose()
+    assert [(r[0], r[1], r[2], r[3], float(r[4])) for r in rows] == [
+        (user_id, "answer", 120, 0, 0.00012)
+    ]

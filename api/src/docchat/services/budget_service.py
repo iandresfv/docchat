@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from docchat.core.errors import BudgetExceeded, Conflict, RateLimited
 from docchat.core.rate_limit import RateLimiter
 from docchat.core.settings import Settings
-from docchat.db.repositories.messages import MessageRepository, UsageTotals
+from docchat.db.repositories.usage import UsageRepository, UsageTotals
 from docchat.observability.metrics import BUDGET_REJECTIONS_TOTAL
 
 
@@ -19,11 +19,9 @@ class UsageReport:
 
 
 class BudgetService:
-    def __init__(
-        self, *, limiter: RateLimiter, messages: MessageRepository, settings: Settings
-    ) -> None:
+    def __init__(self, *, limiter: RateLimiter, usage: UsageRepository, settings: Settings) -> None:
         self._limiter = limiter
-        self._messages = messages
+        self._usage = usage
         self._settings = settings
 
     async def admit_question(
@@ -34,7 +32,8 @@ class BudgetService:
         Cheapest first: a full conversation spends no Redis call, a throttled one no query.
 
         Checked before the answer, so the answer that crosses a budget is still given: a budget
-        bounds the spend to one answer past it, not to the token.
+        bounds the spend to one answer past it, not to the token. Both budgets are read from
+        the usage ledger, which deleting a conversation does not shorten.
         """
         settings = self._settings
         limit = settings.max_messages_per_conversation
@@ -50,7 +49,7 @@ class BudgetService:
             raise
         now = now or datetime.now(UTC)
         day = now.replace(hour=0, minute=0, second=0, microsecond=0)
-        today = await self._messages.usage_since(user_id, day)
+        today = await self._usage.usage_since(user_id, day)
         if today.tokens >= settings.user_daily_token_budget:
             BUDGET_REJECTIONS_TOTAL.labels("daily_tokens").inc()
             tomorrow = day + timedelta(days=1)
@@ -60,7 +59,7 @@ class BudgetService:
                 retry_after=int((tomorrow - now).total_seconds()) + 1,
             )
         cap = settings.global_monthly_usd_cap
-        if cap and await self._messages.cost_since(day.replace(day=1)) >= cap:
+        if cap and await self._usage.cost_since(day.replace(day=1)) >= cap:
             BUDGET_REJECTIONS_TOTAL.labels("monthly_usd").inc()
             raise BudgetExceeded(
                 "This deployment has spent its monthly model budget: questions resume next month."
@@ -71,7 +70,7 @@ class BudgetService:
         now = now or datetime.now(UTC)
         day = now.replace(hour=0, minute=0, second=0, microsecond=0)
         return UsageReport(
-            today=await self._messages.usage_since(user_id, day),
-            month=await self._messages.usage_since(user_id, day.replace(day=1)),
+            today=await self._usage.usage_since(user_id, day),
+            month=await self._usage.usage_since(user_id, day.replace(day=1)),
             daily_token_limit=self._settings.user_daily_token_budget,
         )

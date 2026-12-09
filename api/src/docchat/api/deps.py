@@ -28,6 +28,7 @@ from docchat.db.repositories.messages import MessageRepository
 from docchat.db.repositories.pdfs import PdfRepository
 from docchat.db.repositories.refresh_tokens import RefreshTokenRepository
 from docchat.db.repositories.scores import ScoreRepository
+from docchat.db.repositories.usage import UsageRepository
 from docchat.db.repositories.users import UserRepository
 from docchat.services.auth_service import AuthService
 from docchat.services.budget_service import BudgetService
@@ -144,7 +145,7 @@ def get_budget_service(
     session: SessionDep, resources: ResourcesDep, settings: SettingsDep
 ) -> BudgetService:
     return BudgetService(
-        limiter=RateLimiter(resources.redis), messages=MessageRepository(session), settings=settings
+        limiter=RateLimiter(resources.redis), usage=UsageRepository(session), settings=settings
     )
 
 
