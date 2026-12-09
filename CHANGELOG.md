@@ -11,6 +11,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - The client's sign-in page offers the providers the API lists, and the account menu shows the user's name and picture.
 
 ### Changed
+- `/ready` answers from a result up to five seconds old, run once for every caller in that window, so a flood of requests to this public probe reaches the database, Redis and the stores once every few seconds.
 - Production now refuses to start with a `PUBLIC_BASE_URL` that is not `https://`, or with no sign-in method enabled.
 
 ### Fixed

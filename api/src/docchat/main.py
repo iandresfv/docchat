@@ -39,6 +39,7 @@ def create_app(settings: Settings | None = None, resources: Resources | None = N
     app.state.settings = settings
     app.state.resources = resources
     app.state.readiness_checks = resources.readiness_checks()
+    app.state.readiness_cache = health.ReadinessCache()
     app.state.identity_providers = IdentityProviders(settings)
     app.include_router(health.router)
     app.include_router(api_router)
