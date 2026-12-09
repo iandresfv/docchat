@@ -27,9 +27,7 @@ class ThrottleMiddleware:
         self._app = app
         self._bucket = bucket
         self._settings = settings
-        self._trusted = [
-            ipaddress.ip_network(net, strict=False) for net in settings.trusted_proxies
-        ]
+        self._trusted = trusted_networks(settings)
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http" or not scope["path"].startswith(THROTTLED_PREFIX):
@@ -59,9 +57,19 @@ class ThrottleMiddleware:
                 return f"user:{decode_access_token(token, self._settings)}"
             except Unauthorized:
                 pass  # limited by IP like any anonymous request; the route answers 401
-        forwarded = headers.get(b"x-forwarded-for", b"").decode("latin-1")
-        peer = scope["client"][0] if scope.get("client") else "unknown"
-        return f"ip:{client_ip(peer, forwarded.split(','), self._trusted)}"
+        return f"ip:{scope_client_ip(scope, self._trusted)}"
+
+
+def trusted_networks(settings: Settings) -> list[Network]:
+    return [ipaddress.ip_network(net, strict=False) for net in settings.trusted_proxies]
+
+
+def scope_client_ip(scope: Scope, trusted: Sequence[Network]) -> str:
+    """The address a request is limited by: see `client_ip`."""
+    headers = dict(scope["headers"])
+    forwarded = headers.get(b"x-forwarded-for", b"").decode("latin-1")
+    peer = scope["client"][0] if scope.get("client") else "unknown"
+    return client_ip(peer, forwarded.split(","), trusted)
 
 
 def client_ip(peer: str, forwarded: Sequence[str], trusted: Sequence[Network]) -> str:

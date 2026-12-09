@@ -4,6 +4,7 @@ from typing import Any
 
 import httpx
 import jwt
+import pytest
 from sqlalchemy import update
 
 from docchat.core.settings import Settings
@@ -108,6 +109,27 @@ async def test_signin_is_rate_limited_per_client_ip(
 
     problem(response, 429, "rate-limited")
     assert 1 <= int(response.headers["retry-after"]) <= 60
+
+
+async def test_behind_a_trusted_proxy_each_client_has_its_own_sign_in_attempts(
+    client: httpx.AsyncClient, settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The test client connects from 127.0.0.1, standing in for the proxy in front of the API.
+    monkeypatch.setattr(settings, "trusted_proxies", ["127.0.0.1"])
+    attempt = {"email": "ana@example.com", "password": "wrong password"}
+
+    async def signin(forwarded_for: str) -> httpx.Response:
+        headers = {"X-Forwarded-For": forwarded_for}
+        return await client.post(f"{AUTH}/signin", json=attempt, headers=headers)
+
+    for _ in range(settings.rate_limit_auth_per_min):
+        assert (await signin("203.0.113.7")).status_code == 401
+
+    # One visitor used up their attempts; another is not locked out with them.
+    assert (await signin("203.0.113.7")).status_code == 429
+    assert (await signin("198.51.100.9")).status_code == 401
+    # An address the client wrote in front of the proxy's own entry buys no new attempts.
+    assert (await signin("192.0.2.200, 203.0.113.7")).status_code == 429
 
 
 async def test_me_needs_a_valid_access_token(
