@@ -3,6 +3,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-09
+
+The public deployment: the whole stack on one server behind a Cloudflare Tunnel, sign-in with Google and GitHub, and limits that keep a public site within budget.
+
 ### Added
 - With the repository variable `SITE_URL` set, the `release` workflow waits until the public site answers ready with the new version, so a deploy that failed shows up on the release.
 - `deploy/compose/prod/`: the whole stack on one server with Docker Compose, behind a Cloudflare Tunnel and with no port open. `deploy.sh` backs up, migrates, starts a version and returns to the previous one if it does not become healthy; `update.sh`, on a systemd timer, deploys each new GitHub release; `backup.sh` and `restore.sh` keep daily database dumps. Its README is the runbook.
@@ -54,5 +58,6 @@ First public release: the complete application, its deployment and its evaluatio
 - **Deployment.** One non-root API image runs both the API and the worker; the client image is an unprivileged nginx. A Kustomize base with a `dev` overlay (minikube through Tilt, with live reload) and a `prod` overlay (ingress with TLS and SSE-friendly timeouts, HPA, PodDisruptionBudget, pinned images, an External Secrets example). Migrations run as a Job, and pods wait for the schema before they start. Docker Compose runs the dependencies without a cluster.
 - **Automation.** CI lints, type-checks, tests and builds each app when it changes, and validates every overlay with kubeconform; Playwright with axe runs nightly; a version tag publishes the API image for amd64 and arm64 and a GitHub Release from this changelog.
 
-[Unreleased]: https://github.com/iandresfv/docchat/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/iandresfv/docchat/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/iandresfv/docchat/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/iandresfv/docchat/releases/tag/v1.0.0
