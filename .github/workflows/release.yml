@@ -45,3 +45,32 @@ jobs:
         run: >-
           gh release create "$TAG" api/docs/openapi.json
           --verify-tag --title "$TAG" --notes-file "$RUNNER_TEMP/notes.md"
+
+  # The server deploys a release on its own (deploy/compose/prod/update.sh). This waits until
+  # the public site answers ready with the new version, so a deploy that failed shows up here.
+  # Skipped until the repository variable SITE_URL is set (https://docchat.example.com).
+  live:
+    needs: release
+    if: vars.SITE_URL != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      TAG: ${{ github.event.workflow_run.head_branch }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - name: Wait for the site to serve this version
+        run: |
+          want="${TAG#v}"
+          for _ in $(seq 1 80); do
+            # /ready answers 503 with the same body while a dependency is down.
+            got="$(curl --silent --max-time 10 "$SITE_URL/ready" \
+              | jq -r '"\(.status) \(.version)"' 2> /dev/null || true)"
+            if [ "$got" = "ready $want" ]; then
+              echo "$SITE_URL serves $want."
+              exit 0
+            fi
+            echo "Not yet: ${got:-no answer}"
+            sleep 15
+          done
+          echo "::error::$SITE_URL did not serve $want within 20 minutes."
+          exit 1
