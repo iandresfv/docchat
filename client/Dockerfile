@@ -26,6 +26,7 @@ LABEL org.opencontainers.image.title="docchat-client" \
 # Rendered by the image's envsubst entrypoint into conf.d/default.conf.
 ENV API_UPSTREAM=http://docchat-api
 COPY nginx.conf /etc/nginx/templates/default.conf.template
+COPY nginx/security-headers.conf /etc/nginx/snippets/security-headers.conf
 COPY --from=build /app/dist /usr/share/nginx/html
 EXPOSE 8080
 USER 101

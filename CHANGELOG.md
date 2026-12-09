@@ -12,6 +12,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - The client's sign-in page offers the providers the API lists, and the account menu shows the user's name and picture.
 
 ### Changed
+- The client's nginx sends a Content-Security-Policy (scripts, styles and requests from its own origin; pictures also from the Google and GitHub avatar hosts) and `Strict-Transport-Security`, and lets only the app itself frame `/api/`. The theme script moved out of `index.html` so no inline script is needed.
+
+### Security
+- An answer's Markdown no longer renders images: an image would make the browser fetch an address the model wrote, which an instruction planted in a PDF could fill with the conversation. The alt text is shown instead.
 - `/ready` answers from a result up to five seconds old, run once for every caller in that window, so a flood of requests to this public probe reaches the database, Redis and the stores once every few seconds.
 - Production now refuses to start with a `PUBLIC_BASE_URL` that is not `https://`, or with no sign-in method enabled.
 

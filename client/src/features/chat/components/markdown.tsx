@@ -24,6 +24,10 @@ function buildComponents(sources: Source[]): Components {
         </a>
       )
     },
+    // An image in an answer would make the browser fetch an address the model wrote, which a
+    // planted instruction in a PDF could fill with the conversation. Its alt text stays.
+    img: ({ alt }) =>
+      alt ? <span className="text-muted-foreground">[{alt}]</span> : null,
     // Answers never get headings larger than h3.
     h1: ({ children }) => <h3>{children}</h3>,
     h2: ({ children }) => <h3>{children}</h3>,
