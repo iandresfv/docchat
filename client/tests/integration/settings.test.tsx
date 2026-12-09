@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { http, HttpResponse } from "msw"
 import { beforeEach, describe, expect, it } from "vitest"
@@ -68,6 +68,62 @@ describe("settings", () => {
       expect(router.state.location.pathname).toBe("/signin")
     })
     expect(body).toEqual({ scope: "all" })
+  })
+
+  it("deletes the account after a confirmation and signs out", async () => {
+    let deleted = false
+    server.use(
+      http.delete("*/api/v1/auth/me", () => {
+        deleted = true
+        return new HttpResponse(null, { status: 204 })
+      })
+    )
+    const user = userEvent.setup()
+    const { router } = renderRoutes(routes, "/settings")
+    await user.click(
+      await screen.findByRole("button", { name: "Delete account" })
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    expect(deleted).toBe(false)
+
+    await user.click(
+      within(dialog).getByRole("button", { name: "Delete account" })
+    )
+
+    await waitFor(() => {
+      expect(router.state.location.pathname).toBe("/signin")
+    })
+    expect(deleted).toBe(true)
+  })
+
+  it("keeps the account and explains why when deleting fails", async () => {
+    server.use(
+      http.delete("*/api/v1/auth/me", () =>
+        HttpResponse.json(
+          {
+            type: "https://docchat.dev/problems/upstream-unavailable",
+            title: "Upstream unavailable",
+            status: 503,
+            detail: "The file store did not answer.",
+          },
+          { status: 503 }
+        )
+      )
+    )
+    const user = userEvent.setup()
+    const { router } = renderRoutes(routes, "/settings")
+    await user.click(
+      await screen.findByRole("button", { name: "Delete account" })
+    )
+    const dialog = await screen.findByRole("alertdialog")
+    await user.click(
+      within(dialog).getByRole("button", { name: "Delete account" })
+    )
+
+    expect(await within(dialog).findByRole("alert")).toHaveTextContent(
+      "The file store did not answer."
+    )
+    expect(router.state.location.pathname).toBe("/settings")
   })
 
   it("opens the shortcuts dialog with ?", async () => {

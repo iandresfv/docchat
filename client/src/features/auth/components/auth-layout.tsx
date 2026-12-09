@@ -1,5 +1,5 @@
 import { FileText } from "lucide-react"
-import { Outlet } from "react-router"
+import { Link, Outlet } from "react-router"
 
 import { strings } from "@/lib/strings"
 
@@ -22,6 +22,11 @@ export function AuthLayout() {
             <span className="font-mono">docchat-demo</span>
           </p>
         )}
+        <p className="text-center text-xs text-muted-foreground">
+          <Link to="/privacy" className="underline-offset-4 hover:underline">
+            Privacy
+          </Link>
+        </p>
       </div>
     </main>
   )

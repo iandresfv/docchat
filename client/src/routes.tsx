@@ -90,6 +90,15 @@ export const routes: RouteObject[] = [
           },
         ],
       },
+      {
+        // Public, signed in or not: linked from the sign-in page and settings.
+        path: "privacy",
+        errorElement: <RouteError />,
+        lazy: async () => ({
+          Component: (await import("@/features/legal/privacy-page"))
+            .PrivacyPage,
+        }),
+      },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

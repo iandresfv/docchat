@@ -4,16 +4,18 @@ import type { User } from "@/api/types"
 
 export type SessionStatus = "unknown" | "authenticated" | "anonymous"
 
+export type SessionEndReason = "signout" | "expired" | "deleted"
+
 interface SessionState {
   status: SessionStatus
   /** Access JWT, kept in memory only. */
   accessToken: string | null
   user: User | null
   /** Why the session ended, so the UI can explain it once. */
-  endReason: "signout" | "expired" | null
+  endReason: SessionEndReason | null
   setAccessToken: (token: string) => void
   signedIn: (token: string, user: User) => void
-  signedOut: (reason: "signout" | "expired" | null) => void
+  signedOut: (reason: SessionEndReason | null) => void
 }
 
 export const useSession = create<SessionState>()((set) => ({

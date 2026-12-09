@@ -1,12 +1,23 @@
 import { useMutation, useQuery } from "@tanstack/react-query"
-import { LogOut, RefreshCw } from "lucide-react"
-import type { ReactNode } from "react"
+import { LogOut, RefreshCw, Trash2 } from "lucide-react"
+import { type ReactNode, useState } from "react"
+import { Link } from "react-router"
 
 import { usageApi } from "@/api/endpoints/usage"
 import type { UsagePeriod } from "@/api/types"
 import { PageHeader } from "@/components/shared/page-header"
 import { ShortcutsTable } from "@/components/shared/shortcuts-table"
 import { Alert, AlertAction, AlertTitle } from "@/components/ui/alert"
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog"
 import { Button } from "@/components/ui/button"
 import {
   Card,
@@ -26,7 +37,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
-import { signOut } from "@/features/auth/session"
+import { deleteAccount, signOut } from "@/features/auth/session"
 import { formatCost, formatTokens } from "@/lib/format"
 import { strings } from "@/lib/strings"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
@@ -264,6 +275,73 @@ function AccountSection() {
           Sign out everywhere
         </Button>
       </div>
+      <DeleteAccountRow />
     </Section>
+  )
+}
+
+function DeleteAccountRow() {
+  const [open, setOpen] = useState(false)
+  const remove = useMutation({ mutationFn: deleteAccount })
+
+  return (
+    <div className="flex flex-col gap-3 border-t pt-5 md:flex-row md:items-center md:justify-between md:gap-6">
+      <div className="space-y-0.5">
+        <p className="text-sm font-medium">Delete account</p>
+        <p className="text-xs text-muted-foreground">
+          Deletes your documents, conversations and scores for good. See{" "}
+          <Link to="/privacy" className="underline underline-offset-4">
+            what DocChat keeps
+          </Link>
+          .
+        </p>
+      </div>
+      <Button
+        variant="destructive"
+        className="md:shrink-0"
+        onClick={() => setOpen(true)}
+      >
+        <Trash2 />
+        Delete account
+      </Button>
+      <AlertDialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!remove.isPending) setOpen(next)
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Every document, conversation and score in it is deleted, and you
+              are signed out everywhere. This cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {remove.isError && (
+            <p role="alert" className="text-sm text-destructive">
+              {remove.error.message}
+            </p>
+          )}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={remove.isPending}>
+              Cancel
+            </AlertDialogCancel>
+            <AlertDialogAction
+              variant="destructive"
+              disabled={remove.isPending}
+              onClick={(event) => {
+                // Keep the dialog open until the API answers.
+                event.preventDefault()
+                remove.mutate()
+              }}
+            >
+              {remove.isPending && <Spinner />}
+              Delete account
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
   )
 }

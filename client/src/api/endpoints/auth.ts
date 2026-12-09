@@ -38,4 +38,6 @@ export const authApi = {
       options?.everywhere ? { scope: "all" } : undefined
     ),
   me: () => http.get<User>("/auth/me"),
+  /** Deletes the account and everything in it. */
+  deleteAccount: () => http.delete("/auth/me"),
 }
