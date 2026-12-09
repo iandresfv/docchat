@@ -84,7 +84,8 @@ export function PrivacyPage() {
             </li>
             <li>
               <strong>Usage:</strong> how many tokens each answer used and what
-              it cost, to enforce the daily and monthly limits.
+              it cost, and how many pages each upload had, to enforce the daily
+              and monthly limits.
             </li>
             <li>
               <strong>Server logs:</strong> the address and path of each
@@ -131,9 +132,14 @@ export function PrivacyPage() {
           <p>
             Deleting a document removes its file, its passages and its
             conversations. Deleting your account, in Settings, removes all of
-            the above at once and signs you out everywhere. Only the token
-            counts of past answers remain, without any link to you, so the
-            monthly limit still includes them.
+            the above at once and signs you out everywhere. Only the usage
+            counts remain, without any link to you, so the limits still include
+            them.
+          </p>
+          <p>
+            The database is backed up once a day, and each backup is deleted
+            after seven days: what you delete is gone from the backups a week
+            later. Uploaded files are not backed up.
           </p>
         </Section>
       </article>

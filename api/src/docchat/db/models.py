@@ -204,14 +204,21 @@ class UsageKind(enum.StrEnum):
 class UsageEvent(Base):
     """What was spent, kept apart from what a user can delete. The budgets are sums over this
     table, so deleting a conversation, a PDF or the account gives nothing back. Rows are only
-    ever added."""
+    ever added: a failed ingestion is given back by a second row with the pages negated."""
 
     __tablename__ = "usage_events"
-    __table_args__ = (Index(None, "user_id", "created_at"), Index(None, "kind", "created_at"))
+    __table_args__ = (
+        Index(None, "user_id", "created_at"),
+        Index(None, "kind", "created_at"),
+        Index(None, "pdf_id"),
+    )
 
     id: Mapped[uuid.UUID] = mapped_column(primary_key=True, default=uuid.uuid4)
     # Null once the account is deleted: what it spent still counts towards the global caps.
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # The PDF an ingestion row charged for, so a failure can give its pages back. Null for
+    # answers, and once the PDF is deleted.
+    pdf_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("pdfs.id", ondelete="SET NULL"))
     kind: Mapped[UsageKind] = mapped_column(_enum(UsageKind, "usage_kind"))
     tokens: Mapped[int] = mapped_column(server_default="0")
     pages: Mapped[int] = mapped_column(server_default="0")

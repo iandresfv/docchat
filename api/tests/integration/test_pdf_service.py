@@ -1,6 +1,7 @@
 import io
 import uuid
 from collections.abc import AsyncIterator, Callable, Sequence
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
@@ -38,6 +39,11 @@ def inline(ingestion: IngestionService) -> InlineQueue:
 
 def stored_files(settings: Settings) -> list[Path]:
     return list(Path(settings.fs_storage_dir).rglob("*.pdf"))
+
+
+async def pages_today(session: AsyncSession, user_id: uuid.UUID) -> int:
+    day = datetime.now(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
+    return await UsageRepository(session).pages_since(day, user_id=user_id)
 
 
 class DownQueue:
@@ -140,6 +146,7 @@ async def test_an_unreachable_queue_undoes_the_upload(
     owner: uuid.UUID,
     make_pdf: MakePdf,
     worker_settings: Settings,
+    session: AsyncSession,
 ) -> None:
     service = make_service(queue=DownQueue())
 
@@ -148,6 +155,29 @@ async def test_an_unreachable_queue_undoes_the_upload(
 
     assert (await service.list(owner, limit=10, offset=0, status=None))[1] == 0
     assert stored_files(worker_settings) == []
+    assert await pages_today(session, owner) == 0
+
+
+async def test_a_failed_ingestion_gives_its_pages_back_and_a_ready_one_keeps_them(
+    make_service: Callable[..., PdfService],
+    owner: uuid.UUID,
+    make_pdf: MakePdf,
+    session: AsyncSession,
+    make_ingestion: MakeIngestion,
+    index: InMemoryIndex,
+) -> None:
+    service = make_service()
+    await upload(service, owner, make_pdf(["One.", "Two."]))
+    failed = (await upload(service, owner, make_pdf(["", "", ""]))).pdf  # no text: fails
+
+    await session.refresh(failed)
+    assert failed.status == PdfStatus.FAILED
+    assert await pages_today(session, owner) == 2
+    # Failing again, after an operator's `docchat reingest`, gives nothing more back.
+    make_ingestion(index).fail(failed.id, "PdfUnreadable: again")
+    assert await pages_today(session, owner) == 2
+    # The day's limit sees the refund: two more pages fit under a limit of four.
+    await upload(make_service(user_daily_pages=4), owner, make_pdf(["Three.", "Four."]))
 
 
 async def test_get_returns_a_working_download_link_and_hides_other_users_pdfs(

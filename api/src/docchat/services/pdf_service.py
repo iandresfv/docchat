@@ -105,14 +105,16 @@ class PdfService:
                 status=PdfStatus.PENDING,
             )
         )
-        self._usage.add_ingestion(user_id, pages=pages)
+        self._usage.add_ingestion(user_id, pdf_id=pdf_id, pages=pages)
         # Committed before queueing: the worker may pick the task up at once, and must find
         # the row.
         await self._session.commit()
         try:
             task_id = await run_in_threadpool(self._queue.enqueue_ingestion, pdf_id)
         except UpstreamUnavailable:
-            # Nothing would ever ingest it: undo, and let the client retry the upload.
+            # Nothing would ever ingest it: undo, give the pages back, and let the client retry
+            # the upload.
+            await self._usage.refund_ingestion(pdf_id)
             await self._pdfs.delete(pdf)
             await self._session.commit()
             await run_in_threadpool(self._storage.delete, key)
@@ -152,7 +154,7 @@ class PdfService:
     async def _admit(self, user_id: uuid.UUID, *, pages: int, size: int) -> None:
         """Raises `Conflict` past the user's storage, and `BudgetExceeded` past the pages the
         user, or everyone, may upload today. Pages count when accepted, so deleting a PDF gives
-        none back: its embeddings were paid for."""
+        none back: its embeddings were paid for. An ingestion that fails gives them back."""
         settings = self._settings
         stored = await self._pdfs.stored_bytes(user_id)
         if stored + size > settings.user_storage_bytes:
