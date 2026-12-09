@@ -88,6 +88,12 @@ class Settings(BaseSettings):
     rate_limit_auth_per_min: int = Field(default=5, gt=0)
     # PDF uploads per user and hour.
     rate_limit_uploads_per_hour: int = Field(default=10, gt=0)
+    # Pages a user, and every user together, may upload per UTC day: each page is text sent
+    # to the embeddings provider. 0 turns the global cap off.
+    user_daily_pages: int = Field(default=1_000, gt=0)
+    global_daily_pages: int = Field(default=5_000, ge=0)
+    # Bytes of PDFs a user may keep at once.
+    user_storage_bytes: int = Field(default=200 * 1024 * 1024, gt=0)
     # Questions per user and minute, and per conversation in total (each question adds two
     # messages: it and its answer).
     rate_limit_messages_per_min: int = Field(default=10, gt=0)

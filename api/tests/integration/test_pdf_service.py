@@ -21,6 +21,7 @@ from docchat.core.settings import Settings
 from docchat.core.signed_urls import UrlSigner
 from docchat.db.models import Conversation, PdfStatus, User
 from docchat.db.repositories.pdfs import PdfRepository
+from docchat.db.repositories.usage import UsageRepository
 from docchat.db.session import Database
 from docchat.ports.task_queue import TaskQueue
 from docchat.services.ingestion_service import IngestionService
@@ -82,6 +83,7 @@ def make_service(
         return PdfService(
             session=session,
             pdfs=PdfRepository(session),
+            usage=UsageRepository(session),
             storage=storage,
             extractor=PypdfExtractor(),
             queue=queue or inline(make_ingestion(index)),

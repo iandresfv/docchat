@@ -106,6 +106,41 @@ async def test_uploads_are_rate_limited_per_user(
     assert int(response.headers["retry-after"]) <= 3600
 
 
+async def test_a_user_cannot_keep_more_than_their_storage(
+    client: httpx.AsyncClient, ana: Account, make_pdf: MakePdf, app: FastAPI
+) -> None:
+    content = make_pdf(["One."])
+    app.state.settings.user_storage_bytes = len(content) * 2
+    first = (await upload(client, ana, content)).json()["id"]
+    assert (await upload(client, ana, content)).status_code == 202
+
+    full = await upload(client, ana, content)
+    await client.delete(f"{PDFS}/{first}", headers=ana.headers)
+    room_again = await upload(client, ana, content)
+
+    assert (full.status_code, problem_slug(full)) == (409, "conflict")
+    assert room_again.status_code == 202
+
+
+async def test_pages_per_day_are_capped_per_user_and_for_everyone(
+    client: httpx.AsyncClient, ana: Account, sign_up: SignUp, make_pdf: MakePdf, app: FastAPI
+) -> None:
+    app.state.settings.user_daily_pages = 3
+    app.state.settings.global_daily_pages = 5
+    bob = await sign_up("bob@example.com")
+    pdf_id = (await upload(client, ana, make_pdf(["1", "2"]))).json()["id"]
+    await client.delete(f"{PDFS}/{pdf_id}", headers=ana.headers)
+
+    anas = await upload(client, ana, make_pdf(["3", "4"]))
+    assert (await upload(client, bob, make_pdf(["1", "2", "3"]))).status_code == 202
+    bobs = await upload(client, bob, make_pdf(["4"]))
+
+    assert (anas.status_code, problem_slug(anas)) == (429, "budget-exceeded")
+    assert "2 of today's 3 pages" in anas.json()["detail"]
+    assert (bobs.status_code, problem_slug(bobs)) == (429, "budget-exceeded")
+    assert 0 < int(bobs.headers["retry-after"]) <= 86_400
+
+
 async def test_list_pages_filters_and_validates_its_parameters(
     client: httpx.AsyncClient, ana: Account, make_pdf: MakePdf
 ) -> None:

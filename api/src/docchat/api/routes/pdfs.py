@@ -31,7 +31,7 @@ async def list_pdfs(
     "",
     status_code=status.HTTP_202_ACCEPTED,
     dependencies=[Depends(limit_uploads)],
-    responses=problems(413, 415, 422, 429, 503),
+    responses=problems(409, 413, 415, 422, 429, 503),
 )
 async def upload_pdf(file: UploadFile, user_id: CurrentUserId, pdfs: PdfServiceDep) -> PdfOut:
     """Accepted, not created: the PDF is stored and queued as `pending`; poll its status until

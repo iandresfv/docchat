@@ -79,6 +79,27 @@ describe("library", () => {
     ).toBeInTheDocument()
   })
 
+  it.each([
+    [409, "conflict", "Your documents take 200 MB of your 200 MB."],
+    [429, "budget-exceeded", "You have uploaded 1000 of today's 1000 pages."],
+  ])(
+    "shows the API's words for a %i %s quota",
+    async (status, slug, detail) => {
+      server.use(
+        http.post("*/api/v1/pdfs", () => problem(status, slug, "Quota", detail))
+      )
+      const user = userEvent.setup()
+      renderRoutes(routes, "/documents")
+      await user.click(
+        await screen.findByRole("button", { name: "Upload PDF" })
+      )
+      const dialog = await screen.findByRole("dialog")
+      await user.upload(within(dialog).getByLabelText("PDF file"), pdfFile())
+      await user.click(within(dialog).getByRole("button", { name: "Upload" }))
+      expect(await within(dialog).findByText(detail)).toBeInTheDocument()
+    }
+  )
+
   it("rejects non-PDF files before uploading", async () => {
     const user = userEvent.setup({ applyAccept: false })
     renderRoutes(routes, "/documents")

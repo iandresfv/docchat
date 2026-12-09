@@ -33,6 +33,19 @@ class UsageRepository:
             )
         )
 
+    def add_ingestion(self, user_id: uuid.UUID, *, pages: int) -> None:
+        """Joins the session's transaction, like `add_answer`."""
+        self._session.add(UsageEvent(user_id=user_id, kind=UsageKind.INGESTION, pages=pages))
+
+    async def pages_since(self, since: datetime, *, user_id: uuid.UUID | None = None) -> int:
+        """Pages uploaded since `since`, by one user or, without `user_id`, by everyone."""
+        query = select(func.coalesce(func.sum(UsageEvent.pages), 0)).where(
+            UsageEvent.kind == UsageKind.INGESTION, UsageEvent.created_at >= since
+        )
+        if user_id is not None:
+            query = query.where(UsageEvent.user_id == user_id)
+        return int(await self._session.scalar(query) or 0)
+
     async def cost_since(self, since: datetime) -> float:
         """What every user's answers since `since` cost, in USD: the global cap's measure.
         Accounts deleted since are included."""
