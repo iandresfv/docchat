@@ -115,7 +115,7 @@ class UpstreamUnavailable(AppError):
 
 
 def describe_error(exc: BaseException) -> str:
-    """`ClassName: message`, the form a failed ingestion's reason is stored and shown in."""
+    """`ClassName: message`: how an exception is written to the log."""
     return f"{type(exc).__name__}: {exc}"
 
 

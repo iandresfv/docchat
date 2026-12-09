@@ -15,7 +15,7 @@ class PdfOut(BaseModel):
     page_count: int | None = Field(description="Known once the PDF is ready.")
     chunk_count: int | None
     status: PdfStatus
-    error: str | None = Field(description="Why the ingestion failed: `ClassName: message`.")
+    error: str | None = Field(description="Why the ingestion failed, written for the user.")
     created_at: datetime
     ingested_at: datetime | None
     conversation_count: int

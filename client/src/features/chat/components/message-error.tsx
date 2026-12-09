@@ -1,6 +1,6 @@
 import { CircleAlert, RotateCcw } from "lucide-react"
 
-import type { ApiError } from "@/api/errors"
+import { type ApiError, describeError } from "@/api/errors"
 import {
   Alert,
   AlertAction,
@@ -20,14 +20,20 @@ export function MessageError({
 }) {
   const throttled =
     error.slug === "rate-limited" || error.slug === "budget-exceeded"
+  const text = describeError(error)
   return (
     <Alert variant="destructive">
       <CircleAlert />
-      <AlertTitle>{error.title}</AlertTitle>
+      <AlertTitle>{text.title}</AlertTitle>
       <AlertDescription>
-        {error.detail}
+        {text.detail}
         {throttled && secondsLeft > 0 && (
           <span className="block">You can try again in {secondsLeft} s.</span>
+        )}
+        {text.requestId && (
+          <span className="mt-1 block font-mono text-xs">
+            Request ID: {text.requestId}
+          </span>
         )}
       </AlertDescription>
       <AlertAction>

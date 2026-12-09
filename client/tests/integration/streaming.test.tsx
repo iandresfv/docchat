@@ -171,7 +171,9 @@ describe("streaming", () => {
     renderRoutes(routes, revenuePath)
     const composer = await readyComposer()
     await user.type(composer, "Revenue please /midstream{Enter}")
-    expect(await screen.findByText("Upstream Unavailable")).toBeInTheDocument()
+    expect(
+      await screen.findByText("Temporarily unavailable")
+    ).toBeInTheDocument()
     expect(await screen.findByText("Interrupted")).toBeInTheDocument()
   })
 

@@ -75,12 +75,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
   }
 
   const serverError =
-    state.phase === "error"
-      ? // Storage and daily page quotas: the API's own wording says how much is left.
-        state.error.status === 409 || state.error.slug === "budget-exceeded"
-        ? state.error.message
-        : uploadErrorMessage(state.error.status, state.error.title)
-      : null
+    state.phase === "error" ? uploadErrorMessage(state.error) : null
   const error = localError ?? serverError
   const busy = state.phase === "uploading"
 

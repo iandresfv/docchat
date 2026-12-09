@@ -4,6 +4,7 @@ import { type ReactNode, useState } from "react"
 import { Link } from "react-router"
 
 import { usageApi } from "@/api/endpoints/usage"
+import { describeError } from "@/api/errors"
 import type { UsagePeriod } from "@/api/types"
 import { PageHeader } from "@/components/shared/page-header"
 import { ShortcutsTable } from "@/components/shared/shortcuts-table"
@@ -320,7 +321,8 @@ function DeleteAccountRow() {
           </AlertDialogHeader>
           {remove.isError && (
             <p role="alert" className="text-sm text-destructive">
-              {remove.error.message}
+              {describeError(remove.error).detail ??
+                describeError(remove.error).title}
             </p>
           )}
           <AlertDialogFooter>

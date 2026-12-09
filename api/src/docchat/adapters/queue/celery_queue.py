@@ -1,10 +1,13 @@
 from uuid import UUID
 
+import structlog
 from celery import Celery
 from kombu.exceptions import OperationalError
 
-from docchat.core.errors import UpstreamUnavailable
+from docchat.core.errors import UpstreamUnavailable, describe_error
 from docchat.worker.celery_app import INGEST_PDF_TASK
+
+logger = structlog.get_logger("docchat.queue")
 
 
 class CeleryQueue:
@@ -17,5 +20,9 @@ class CeleryQueue:
         try:
             result = self._app.send_task(INGEST_PDF_TASK, args=[str(pdf_id)])
         except OperationalError as exc:
-            raise UpstreamUnavailable(f"The task queue is unreachable: {exc}") from exc
+            # The broker's own message is for the log; the client gets the API's.
+            logger.warning("queue.unreachable", error=describe_error(exc))
+            raise UpstreamUnavailable(
+                "Uploads are paused for a moment: try again in a few minutes."
+            ) from exc
         return result.id

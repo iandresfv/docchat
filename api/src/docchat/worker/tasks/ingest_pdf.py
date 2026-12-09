@@ -67,8 +67,7 @@ class IngestionTask(Task[[str], None]):
         kwargs: dict[str, Any],
         einfo: ExceptionInfo,
     ) -> None:
-        # What the user sees under the PDF in the library: the class tells the kind of failure.
-        ingestion_service().fail(UUID(args[0]), describe_error(exc))
+        ingestion_service().fail(UUID(args[0]), exc)
 
 
 @celery_app.task(

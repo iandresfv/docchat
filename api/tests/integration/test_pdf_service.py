@@ -174,7 +174,7 @@ async def test_a_failed_ingestion_gives_its_pages_back_and_a_ready_one_keeps_the
     assert failed.status == PdfStatus.FAILED
     assert await pages_today(session, owner) == 2
     # Failing again, after an operator's `docchat reingest`, gives nothing more back.
-    make_ingestion(index).fail(failed.id, "PdfUnreadable: again")
+    make_ingestion(index).fail(failed.id, PdfUnreadable("again"))
     assert await pages_today(session, owner) == 2
     # The day's limit sees the refund: two more pages fit under a limit of four.
     await upload(make_service(user_daily_pages=4), owner, make_pdf(["Three.", "Four."]))

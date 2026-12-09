@@ -9,7 +9,7 @@ from uuid import UUID
 import structlog
 from langchain_core.embeddings import Embeddings
 
-from docchat.core.errors import UpstreamUnavailable
+from docchat.core.errors import PdfTooLarge, PdfUnreadable, UpstreamUnavailable, describe_error
 from docchat.core.settings import Settings
 from docchat.db.repositories.pdf_status import PdfStatusRepository
 from docchat.observability.metrics import INGESTION_SECONDS, INGESTION_TOTAL
@@ -24,6 +24,22 @@ BATCH_SIZE = 100
 # Pinecone is eventually consistent: wait this long for every chunk to be searchable.
 CONSISTENCY_TIMEOUT_SECONDS = 10.0
 POLL_INTERVAL_SECONDS = 0.5
+
+
+FAILED_ON_OUR_SIDE = (
+    "This PDF could not be indexed because of a problem on our side, not with the file. "
+    "Delete it and upload it again in a few minutes: this attempt did not count towards your "
+    "daily pages."
+)
+
+
+def failure_reason(exc: BaseException) -> str:
+    """What the library shows under a PDF that failed. A file that cannot be indexed says why,
+    in words this app wrote. Any other failure is the deployment's, and a provider's message
+    (a rate limit, a missing payment method) means nothing to the user: it stays in the log."""
+    if isinstance(exc, PdfUnreadable | PdfTooLarge) and exc.detail:
+        return exc.detail
+    return FAILED_ON_OUR_SIDE
 
 
 @dataclass(frozen=True, slots=True)
@@ -79,9 +95,12 @@ class IngestionService:
             return None
         return result
 
-    def fail(self, pdf_id: UUID, error: str) -> None:
+    def fail(self, pdf_id: UUID, exc: BaseException) -> None:
+        """Record why the ingestion gave up: the user reads `failure_reason`, the log keeps the
+        exception."""
         INGESTION_TOTAL.labels("failed").inc()
-        self._require_statuses().fail(pdf_id, error)
+        logger.warning("ingestion.failed", pdf_id=str(pdf_id), error=describe_error(exc))
+        self._require_statuses().fail(pdf_id, failure_reason(exc))
 
     def run(self, pdf_id: UUID, key: str) -> IngestionResult:
         """Index the PDF stored under `key`. Running it again replaces the previous result."""

@@ -93,7 +93,7 @@ def test_an_unreachable_queue_is_one_line_and_leaves_nothing_behind(
     result = runner.invoke(cli.app, ["ingest", str(pdf_file), "--email", account])
 
     assert result.exit_code == 1
-    assert "The task queue is unreachable" in result.output
+    assert "Uploads are paused for a moment" in result.output
     assert pdfs(worker_settings) == []
 
 
