@@ -99,7 +99,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   const form = useForm<Values>({
     resolver: zodResolver(mode === "signup" ? signupSchema : signinSchema),
-    mode: "onBlur",
+    mode: "onSubmit",
     defaultValues: { email: "", password: "", confirmPassword: "" },
   })
 
@@ -140,12 +140,20 @@ export function AuthForm({ mode }: { mode: Mode }) {
 
   const fieldProps = (name: Path<Values>) => {
     const fieldError = form.formState.errors[name]
+    const registered = form.register(name)
     return {
       id: name,
       readOnly: pending,
       "aria-invalid": fieldError ? true : undefined,
       "aria-describedby": fieldError ? `${name}-error` : undefined,
-      ...form.register(name),
+      ...registered,
+      // Leaving an empty field is not a mistake (the email field has focus
+      // when a provider button is clicked): emptiness is flagged on submit,
+      // what was typed is checked on blur.
+      onBlur: (event: React.FocusEvent<HTMLInputElement>) => {
+        void registered.onBlur(event)
+        if (form.getValues(name)) void form.trigger(name)
+      },
     }
   }
 

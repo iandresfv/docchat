@@ -73,6 +73,23 @@ describe("auth", () => {
     ).toBeInTheDocument()
   })
 
+  it("leaves empty fields alone until the form is submitted", async () => {
+    offer({ password: true, oauth: ["google", "github"] })
+    const user = userEvent.setup()
+    renderRoutes(routes, "/signin")
+    await waitFor(() => expect(screen.getByLabelText("Email")).toHaveFocus())
+    await user.tab()
+    await user.tab()
+    expect(screen.queryByText("Enter a valid email address.")).toBeNull()
+    expect(screen.queryByText("Enter your password.")).toBeNull()
+
+    await user.click(screen.getByRole("button", { name: "Sign in" }))
+    expect(
+      await screen.findByText("Enter a valid email address.")
+    ).toBeInTheDocument()
+    expect(screen.getByText("Enter your password.")).toBeInTheDocument()
+  })
+
   it("restores the session from the refresh cookie on reload", async () => {
     await signInDemo()
     expect(refreshCookie.get()).not.toBeNull()
