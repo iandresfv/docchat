@@ -13,6 +13,11 @@ import {
 } from "../http"
 
 export const authHandlers = [
+  // The mock API has no identity provider to redirect to: passwords only.
+  http.get(`${API}/auth/providers`, () =>
+    HttpResponse.json({ password: true, oauth: [] })
+  ),
+
   http.post(`${API}/auth/signup`, async ({ request }) => {
     await latency()
     const body = (await request.json()) as Credentials
@@ -37,9 +42,9 @@ export const authHandlers = [
     const user = {
       id: uuid(),
       email,
-      password: body.password,
       name: null,
       avatar_url: null,
+      password: body.password,
       created_at: now(),
     }
     db().users.push(user)

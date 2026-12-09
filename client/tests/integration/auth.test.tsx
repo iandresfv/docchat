@@ -1,15 +1,23 @@
 import { screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { http as mock, HttpResponse } from "msw"
 import { describe, expect, it } from "vitest"
 
 import { authApi } from "@/api/endpoints/auth"
 import { http } from "@/api/http"
-import type { User } from "@/api/types"
+import type { SignInMethods, User } from "@/api/types"
 import { DEMO_USER, refreshCookie } from "@/mocks/db"
 import { routes } from "@/routes"
 import { useSession } from "@/stores/session"
 
+import { server } from "../msw/server"
 import { renderRoutes } from "../utils"
+
+function offer(methods: SignInMethods) {
+  server.use(
+    mock.get("*/api/v1/auth/providers", () => HttpResponse.json(methods))
+  )
+}
 
 async function signInDemo() {
   const res = await authApi.signin(DEMO_USER)
@@ -81,6 +89,66 @@ describe("auth", () => {
     const me = await http.get<User>("/auth/me")
     expect(me.email).toBe(DEMO_USER.email)
     expect(useSession.getState().accessToken).not.toBe(`mock.${res.user.id}.1`)
+  })
+
+  it("offers the identity providers as links through the API", async () => {
+    offer({ password: true, oauth: ["google", "github"] })
+    renderRoutes(routes, "/signin?returnTo=%2Fexperiments")
+    expect(
+      await screen.findByRole("link", { name: "Continue with Google" })
+    ).toHaveAttribute(
+      "href",
+      "/api/v1/auth/oauth/google/start?returnTo=%2Fexperiments"
+    )
+    expect(
+      screen.getByRole("link", { name: "Continue with GitHub" })
+    ).toHaveAttribute(
+      "href",
+      "/api/v1/auth/oauth/github/start?returnTo=%2Fexperiments"
+    )
+    expect(screen.getByLabelText("Email")).toBeInTheDocument()
+  })
+
+  it("shows only the providers when passwords are off, and has no sign-up page", async () => {
+    offer({ password: false, oauth: ["github"] })
+    const { router } = renderRoutes(routes, "/signup?returnTo=%2Fexperiments")
+    expect(
+      await screen.findByRole("link", { name: "Continue with GitHub" })
+    ).toBeInTheDocument()
+    expect(router.state.location.pathname).toBe("/signin")
+    expect(router.state.location.search).toBe("?returnTo=%2Fexperiments")
+    expect(screen.queryByLabelText("Email")).not.toBeInTheDocument()
+    expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull()
+  })
+
+  it.each([
+    ["cancelled", "Sign-in was cancelled."],
+    [
+      "email-in-use",
+      "That email already has an account that signs in with a password.",
+    ],
+    ["something-new", "We couldn't sign you in. Please try again."],
+  ])(
+    "explains a provider sign-in that came back with %s",
+    async (code, text) => {
+      offer({ password: false, oauth: ["google"] })
+      renderRoutes(routes, `/signin?error=${code}`)
+      expect(await screen.findByText(text)).toBeInTheDocument()
+    }
+  )
+
+  it("shows the name and picture the provider gave in the account menu", async () => {
+    const res = await signInDemo()
+    const profile: User = {
+      ...res.user,
+      name: "Ana Soto",
+      avatar_url: "https://avatars.githubusercontent.com/u/583231",
+    }
+    server.use(mock.get("*/api/v1/auth/me", () => HttpResponse.json(profile)))
+    renderRoutes(routes, "/documents")
+    expect(
+      await screen.findByRole("button", { name: "Account menu" })
+    ).toHaveTextContent("Ana Soto")
   })
 
   it("ends the session when the refresh also fails", async () => {

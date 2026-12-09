@@ -3,7 +3,7 @@ import { useMutation } from "@tanstack/react-query"
 import { CircleAlert } from "lucide-react"
 import { useState } from "react"
 import { type Path, useForm } from "react-hook-form"
-import { Link, useNavigate, useSearchParams } from "react-router"
+import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 
 import { authApi } from "@/api/endpoints/auth"
 import { type ApiError, isApiError } from "@/api/errors"
@@ -23,6 +23,7 @@ import {
   FieldError,
   FieldGroup,
   FieldLabel,
+  FieldSeparator,
 } from "@/components/ui/field"
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
@@ -36,7 +37,9 @@ import {
   type SignupValues,
 } from "../schemas"
 import { safeReturnTo } from "../session"
+import { useSignInMethods } from "../sign-in-methods"
 import { PasswordInput } from "./password-input"
+import { ProviderButtons } from "./provider-buttons"
 
 type Mode = "signin" | "signup"
 type Values = SigninValues & Partial<Pick<SignupValues, "confirmPassword">>
@@ -59,6 +62,17 @@ const copy = {
     switchTo: "/signin",
   },
 } as const
+
+/** Why a provider sign-in came back to this page (`?error=`, set by the API). */
+const providerErrors: Record<string, string> = {
+  cancelled: "Sign-in was cancelled.",
+  "email-not-verified":
+    "That account has no verified email. Verify it with the provider and try again.",
+  "email-in-use":
+    "That email already has an account that signs in with a password.",
+  "rate-limited": "Too many attempts. Wait a minute and try again.",
+}
+const providerErrorFallback = "We couldn't sign you in. Please try again."
 
 function serverMessage(error: ApiError, mode: Mode): string {
   switch (error.slug) {
@@ -97,9 +111,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
     meta: { silent: true },
     onSuccess: (res) => {
       signedIn(res.access_token, res.user)
-      void navigate(safeReturnTo(searchParams.get("returnTo")), {
-        replace: true,
-      })
+      void navigate(returnTo, { replace: true })
     },
     onError: (error) => {
       if (!isApiError(error)) return
@@ -137,100 +149,153 @@ export function AuthForm({ mode }: { mode: Mode }) {
     }
   }
 
+  const methods = useSignInMethods()
+  const returnTo = safeReturnTo(searchParams.get("returnTo"))
+  const providerErrorCode = searchParams.get("error")
+  const providerError =
+    providerErrorCode === null
+      ? null
+      : (providerErrors[providerErrorCode] ?? providerErrorFallback)
+
+  // Without passwords there are no accounts to create here: a provider's first
+  // sign-in is the sign-up.
+  if (mode === "signup" && methods?.password === false) {
+    return (
+      <Navigate
+        to={{ pathname: "/signin", search: searchParams.toString() }}
+        replace
+      />
+    )
+  }
+
   return (
     <Card>
       <CardHeader>
         <CardTitle>
           <h1 className="text-xl font-semibold">{text.title}</h1>
         </CardTitle>
-        <CardDescription>{text.description}</CardDescription>
+        <CardDescription>
+          {methods?.password === false
+            ? "Use your Google or GitHub account. No password needed."
+            : text.description}
+        </CardDescription>
       </CardHeader>
-      <form
-        noValidate
-        onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
-      >
+      {methods === undefined && (
+        <CardContent className="flex justify-center py-6">
+          <Spinner aria-label="Loading sign-in options" />
+        </CardContent>
+      )}
+      {methods && (providerError || methods.oauth.length > 0) && (
         <CardContent>
           <FieldGroup>
-            {showServerAlert && (
+            {providerError && (
               <Alert variant="destructive">
                 <CircleAlert />
-                <AlertTitle>
-                  {error.status === 429
-                    ? `Too many attempts, try again in ${secondsLeft} s`
-                    : serverMessage(error, mode)}
-                </AlertTitle>
-                {error.requestId && error.status >= 500 && (
-                  <AlertDescription className="font-mono text-xs">
-                    Request ID: {error.requestId}
-                  </AlertDescription>
-                )}
+                <AlertTitle>{providerError}</AlertTitle>
               </Alert>
             )}
-            <Field data-invalid={!!form.formState.errors.email}>
-              <FieldLabel htmlFor="email">Email</FieldLabel>
-              <Input
-                type="email"
-                autoComplete="email"
-                autoFocus
-                placeholder="you@example.com"
-                {...fieldProps("email")}
-              />
-              <FieldError
-                id="email-error"
-                errors={[form.formState.errors.email]}
-              />
-            </Field>
-            <Field data-invalid={!!form.formState.errors.password}>
-              <FieldLabel htmlFor="password">Password</FieldLabel>
-              <PasswordInput
-                autoComplete={
-                  mode === "signup" ? "new-password" : "current-password"
-                }
-                {...fieldProps("password")}
-              />
-              <FieldError
-                id="password-error"
-                errors={[form.formState.errors.password]}
-              />
-            </Field>
-            {mode === "signup" && (
-              <Field data-invalid={!!form.formState.errors.confirmPassword}>
-                <FieldLabel htmlFor="confirmPassword">
-                  Confirm password
-                </FieldLabel>
-                <PasswordInput
-                  autoComplete="new-password"
-                  {...fieldProps("confirmPassword")}
-                />
-                <FieldError
-                  id="confirmPassword-error"
-                  errors={[form.formState.errors.confirmPassword]}
-                />
-              </Field>
+            {methods.oauth.length > 0 && (
+              <ProviderButtons offered={methods.oauth} returnTo={returnTo} />
+            )}
+            {methods.oauth.length > 0 && methods.password && (
+              <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+                or
+              </FieldSeparator>
             )}
           </FieldGroup>
         </CardContent>
-        <CardFooter className="mt-6 flex-col gap-4">
-          <Button
-            type="submit"
-            className="w-full"
-            size="lg"
-            disabled={pending || secondsLeft > 0}
-          >
-            {pending && <Spinner />}
-            {text.submit}
-          </Button>
-          <p className="text-muted-foreground">
-            {text.switchText}{" "}
-            <Link
-              to={{ pathname: text.switchTo, search: searchParams.toString() }}
-              className="font-medium text-primary underline-offset-4 hover:underline"
+      )}
+      {methods?.password && (
+        <form
+          noValidate
+          onSubmit={form.handleSubmit((values) => mutation.mutate(values))}
+        >
+          <CardContent>
+            <FieldGroup>
+              {showServerAlert && (
+                <Alert variant="destructive">
+                  <CircleAlert />
+                  <AlertTitle>
+                    {error.status === 429
+                      ? `Too many attempts, try again in ${secondsLeft} s`
+                      : serverMessage(error, mode)}
+                  </AlertTitle>
+                  {error.requestId && error.status >= 500 && (
+                    <AlertDescription className="font-mono text-xs">
+                      Request ID: {error.requestId}
+                    </AlertDescription>
+                  )}
+                </Alert>
+              )}
+              <Field data-invalid={!!form.formState.errors.email}>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <Input
+                  type="email"
+                  autoComplete="email"
+                  autoFocus
+                  placeholder="you@example.com"
+                  {...fieldProps("email")}
+                />
+                <FieldError
+                  id="email-error"
+                  errors={[form.formState.errors.email]}
+                />
+              </Field>
+              <Field data-invalid={!!form.formState.errors.password}>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <PasswordInput
+                  autoComplete={
+                    mode === "signup" ? "new-password" : "current-password"
+                  }
+                  {...fieldProps("password")}
+                />
+                <FieldError
+                  id="password-error"
+                  errors={[form.formState.errors.password]}
+                />
+              </Field>
+              {mode === "signup" && (
+                <Field data-invalid={!!form.formState.errors.confirmPassword}>
+                  <FieldLabel htmlFor="confirmPassword">
+                    Confirm password
+                  </FieldLabel>
+                  <PasswordInput
+                    autoComplete="new-password"
+                    {...fieldProps("confirmPassword")}
+                  />
+                  <FieldError
+                    id="confirmPassword-error"
+                    errors={[form.formState.errors.confirmPassword]}
+                  />
+                </Field>
+              )}
+            </FieldGroup>
+          </CardContent>
+          <CardFooter className="mt-6 flex-col gap-4">
+            <Button
+              type="submit"
+              className="w-full"
+              size="lg"
+              disabled={pending || secondsLeft > 0}
             >
-              {text.switchLink}
-            </Link>
-          </p>
-        </CardFooter>
-      </form>
+              {pending && <Spinner />}
+              {text.submit}
+            </Button>
+            <p className="text-muted-foreground">
+              {text.switchText}{" "}
+              <Link
+                to={{
+                  pathname: text.switchTo,
+                  search: searchParams.toString(),
+                }}
+                className="font-medium text-primary underline-offset-4 hover:underline"
+              >
+                {text.switchLink}
+              </Link>
+            </p>
+          </CardFooter>
+        </form>
+      )}
     </Card>
   )
 }
