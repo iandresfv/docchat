@@ -5,9 +5,10 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useLocale, useT } from "@/i18n/use-t"
 import { cn } from "@/lib/utils"
 
-import { formatMean, LOW_SAMPLE } from "../queries"
+import { armText, formatMean, LOW_SAMPLE } from "../queries"
 
 /**
  * One axis (LLM / Retriever / Memory): a diverging bar per arm from −1 to +1
@@ -24,6 +25,8 @@ export function MarginalCard({
   arms: Arm[]
 }) {
   const rows = [...stats].sort((a, b) => (b.mean ?? -2) - (a.mean ?? -2))
+  const t = useT().experiments
+  const locale = useLocale()
   return (
     <Card>
       <CardHeader>
@@ -33,15 +36,18 @@ export function MarginalCard({
       </CardHeader>
       <CardContent className="space-y-4">
         {rows.length === 0 && (
-          <p className="text-muted-foreground">No ratings for this axis yet.</p>
+          <p className="text-muted-foreground">{t.noRatings}</p>
         )}
-        {rows.map((row) => (
-          <BarRow
-            key={row.arm}
-            stats={row}
-            description={arms.find((a) => a.id === row.arm)?.description}
-          />
-        ))}
+        {rows.map((row) => {
+          const arm = arms.find((a) => a.id === row.arm)
+          return (
+            <BarRow
+              key={row.arm}
+              stats={row}
+              description={arm && armText(arm, locale)}
+            />
+          )
+        })}
       </CardContent>
     </Card>
   )
@@ -54,10 +60,13 @@ function BarRow({
   stats: MarginalStats
   description?: string
 }) {
+  const t = useT().experiments
+  const locale = useLocale()
   const low = stats.scores < LOW_SAMPLE
   const mean = stats.mean ?? 0
   const width = `${Math.abs(mean) * 50}%`
-  const label = `${stats.arm}, mean ${formatMean(stats.mean)} from ${stats.scores} ratings`
+  const formatted = formatMean(stats.mean, locale)
+  const label = t.barLabel(stats.arm, formatted, stats.scores)
 
   return (
     <div className="space-y-1.5">
@@ -110,15 +119,15 @@ function BarRow({
             )}
           </TooltipTrigger>
           <TooltipContent>
-            {stats.up} 👍 · {stats.down} 👎 · mean {formatMean(stats.mean)}
+            {stats.up} 👍 · {stats.down} 👎 · {t.mean(formatted)}
           </TooltipContent>
         </Tooltip>
         <span className="w-11 text-right text-sm font-medium tabular-nums">
-          {formatMean(stats.mean)}
+          {formatted}
         </span>
       </div>
       {low && (
-        <p className="text-xs text-muted-foreground">needs more ratings</p>
+        <p className="text-xs text-muted-foreground">{t.needsMoreRatings}</p>
       )}
     </div>
   )

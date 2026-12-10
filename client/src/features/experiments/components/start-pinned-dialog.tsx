@@ -23,6 +23,7 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { usePdfs } from "@/features/library/queries"
+import { useT } from "@/i18n/use-t"
 
 /** Picks a ready PDF and creates a pinned conversation with the combination. */
 export function StartPinnedDialog({
@@ -33,6 +34,7 @@ export function StartPinnedDialog({
   onClose: () => void
 }) {
   const navigate = useNavigate()
+  const t = useT()
   const { data } = usePdfs()
   const ready = data?.items.filter((p) => p.status === "ready") ?? []
   const [pdfId, setPdfId] = useState<string | null>(null)
@@ -56,7 +58,7 @@ export function StartPinnedDialog({
     >
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>Start pinned conversation</DialogTitle>
+          <DialogTitle>{t.experiments.startPinned}</DialogTitle>
           <DialogDescription>
             <span className="font-mono text-xs">
               {components?.llm} · {components?.retriever} · {components?.memory}
@@ -64,18 +66,16 @@ export function StartPinnedDialog({
           </DialogDescription>
         </DialogHeader>
         {ready.length === 0 ? (
-          <p className="text-muted-foreground">
-            Upload a PDF and wait until it's ready first.
-          </p>
+          <p className="text-muted-foreground">{t.experiments.uploadFirst}</p>
         ) : (
           <Field>
-            <FieldLabel htmlFor="pinned-pdf">Document</FieldLabel>
+            <FieldLabel htmlFor="pinned-pdf">{t.workspace.document}</FieldLabel>
             <Select value={selected} onValueChange={(v) => setPdfId(v)}>
               <SelectTrigger id="pinned-pdf" className="w-full">
-                <SelectValue placeholder="Choose a document">
+                <SelectValue placeholder={t.experiments.chooseDocument}>
                   {(value: string | null) =>
                     ready.find((p) => p.id === value)?.name ??
-                    "Choose a document"
+                    t.experiments.chooseDocument
                   }
                 </SelectValue>
               </SelectTrigger>
@@ -91,7 +91,7 @@ export function StartPinnedDialog({
         )}
         <DialogFooter>
           <Button variant="outline" onClick={onClose}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             disabled={!selected || !components || create.isPending}
@@ -101,7 +101,7 @@ export function StartPinnedDialog({
             }}
           >
             {create.isPending && <Spinner />}
-            Start
+            {t.experiments.start}
           </Button>
         </DialogFooter>
       </DialogContent>

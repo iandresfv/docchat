@@ -16,6 +16,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import type { Messages } from "@/i18n/messages"
+import { useLocale, useT } from "@/i18n/use-t"
 import { cn } from "@/lib/utils"
 
 import { formatMean, LOW_SAMPLE } from "../queries"
@@ -30,15 +32,23 @@ type SortKey =
   | "down"
   | "mean"
 
-const columns: { key: SortKey; label: string; numeric?: boolean }[] = [
-  { key: "llm", label: "LLM" },
-  { key: "retriever", label: "Retriever" },
-  { key: "memory", label: "Memory" },
-  { key: "conversations", label: "Conversations", numeric: true },
-  { key: "scores", label: "Ratings", numeric: true },
-  { key: "up", label: "👍", numeric: true },
-  { key: "down", label: "👎", numeric: true },
-  { key: "mean", label: "Mean", numeric: true },
+const columns: {
+  key: SortKey
+  label: (t: Messages) => string
+  numeric?: boolean
+}[] = [
+  { key: "llm", label: (t) => t.workspace.axes.llm },
+  { key: "retriever", label: (t) => t.workspace.axes.retriever },
+  { key: "memory", label: (t) => t.workspace.axes.memory },
+  {
+    key: "conversations",
+    label: (t) => t.experiments.columns.conversations,
+    numeric: true,
+  },
+  { key: "scores", label: (t) => t.experiments.columns.scores, numeric: true },
+  { key: "up", label: () => "👍", numeric: true },
+  { key: "down", label: () => "👎", numeric: true },
+  { key: "mean", label: (t) => t.experiments.columns.mean, numeric: true },
 ]
 
 function compare(
@@ -62,6 +72,8 @@ export function CombinationsTable({
   rows: CombinationStats[]
   onStartPinned: (components: Components) => void
 }) {
+  const t = useT()
+  const locale = useLocale()
   const [sort, setSort] = useState<{ key: SortKey; desc: boolean }>({
     key: "mean",
     desc: true,
@@ -103,7 +115,7 @@ export function CombinationsTable({
                       }))
                     }
                   >
-                    {col.label}
+                    {col.label(t)}
                     {active &&
                       (sort.desc ? (
                         <ArrowDown className="size-3" aria-hidden />
@@ -115,7 +127,7 @@ export function CombinationsTable({
               )
             })}
             <TableHead className="w-12">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t.library.columns.actions}</span>
             </TableHead>
           </TableRow>
         </TableHeader>
@@ -149,7 +161,7 @@ export function CombinationsTable({
                   {row.down}
                 </TableCell>
                 <TableCell className="text-right font-medium tabular-nums">
-                  {formatMean(row.mean)}
+                  {formatMean(row.mean, locale)}
                 </TableCell>
                 <TableCell>
                   <Tooltip>
@@ -158,7 +170,11 @@ export function CombinationsTable({
                         <Button
                           variant="ghost"
                           size="icon-sm"
-                          aria-label={`Start pinned conversation with ${row.llm}, ${row.retriever}, ${row.memory}`}
+                          aria-label={t.experiments.startPinnedWith(
+                            row.llm,
+                            row.retriever,
+                            row.memory
+                          )}
                           onClick={() =>
                             onStartPinned({
                               llm: row.llm,
@@ -171,7 +187,7 @@ export function CombinationsTable({
                     >
                       <MessageSquarePlus />
                     </TooltipTrigger>
-                    <TooltipContent>Start pinned conversation</TooltipContent>
+                    <TooltipContent>{t.experiments.startPinned}</TooltipContent>
                   </Tooltip>
                 </TableCell>
               </TableRow>

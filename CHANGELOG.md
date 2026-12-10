@@ -17,6 +17,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - The library reads its text from the dictionaries, and a failed PDF says why from its `error_code`.
 - The workspace (conversation list, dialogs and PDF viewer) reads its text from the dictionaries, and the default conversation title follows the language in use.
 - The chat reads its text from the dictionaries. An exported conversation is written in the language in use, and its file name keeps accented letters as their base letter.
+- The experiments page reads its text from the dictionaries, including the description of each known arm.
 
 ## [1.2.0] - 2026-12-10
 
