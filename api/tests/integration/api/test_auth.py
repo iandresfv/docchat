@@ -62,7 +62,7 @@ async def test_signup_twice_with_the_same_email_in_any_case_is_a_conflict(
         f"{AUTH}/signup", json={"email": "ANA@example.com", "password": PASSWORD}
     )
 
-    problem(response, 409, "conflict")
+    assert problem(response, 409, "conflict")["code"] == "email-taken"
 
 
 async def test_signup_validates_the_email_and_the_password_length(
@@ -95,6 +95,7 @@ async def test_signin_accepts_the_password_and_rejects_anything_else_alike(
     assert ok.status_code == 200 and ok.json()["user"]["email"] == "ana@example.com"
     assert problem(wrong, 401, "unauthorized")["detail"] == "Invalid email or password."
     assert problem(unknown, 401, "unauthorized")["detail"] == "Invalid email or password."
+    assert wrong.json()["code"] == unknown.json()["code"] == "invalid-credentials"
     assert wrong.headers["www-authenticate"] == "Bearer"
 
 

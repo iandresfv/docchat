@@ -4,7 +4,7 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
-from docchat.core.errors import BudgetExceeded, Conflict, RateLimited
+from docchat.core.errors import BudgetExceeded, Conflict, ErrorCode, RateLimited
 from docchat.core.rate_limit import RateLimiter
 from docchat.core.settings import Settings
 from docchat.db.repositories.usage import UsageRepository, UsageTotals
@@ -39,10 +39,17 @@ class BudgetService:
         limit = settings.max_messages_per_conversation
         if messages_so_far + 2 > limit:
             BUDGET_REJECTIONS_TOTAL.labels("conversation").inc()
-            raise Conflict(f"This conversation has reached its {limit} messages: start a new one.")
+            raise Conflict(
+                f"This conversation has reached its {limit} messages: start a new one.",
+                code=ErrorCode.CONVERSATION_FULL,
+                params={"limit": limit},
+            )
         try:
             await self._limiter.hit(
-                f"messages:{user_id}", limit=settings.rate_limit_messages_per_min, window_seconds=60
+                f"messages:{user_id}",
+                limit=settings.rate_limit_messages_per_min,
+                window_seconds=60,
+                code=ErrorCode.TOO_MANY_MESSAGES,
             )
         except RateLimited:
             BUDGET_REJECTIONS_TOTAL.labels("messages").inc()
@@ -57,12 +64,15 @@ class BudgetService:
                 f"You have used today's {settings.user_daily_token_budget} tokens: "
                 "come back after midnight UTC.",
                 retry_after=int((tomorrow - now).total_seconds()) + 1,
+                code=ErrorCode.DAILY_TOKENS_SPENT,
+                params={"limit": settings.user_daily_token_budget},
             )
         cap = settings.global_monthly_usd_cap
         if cap and await self._usage.cost_since(day.replace(day=1)) >= cap:
             BUDGET_REJECTIONS_TOTAL.labels("monthly_usd").inc()
             raise BudgetExceeded(
-                "This deployment has spent its monthly model budget: questions resume next month."
+                "This deployment has spent its monthly model budget: questions resume next month.",
+                code=ErrorCode.MONTHLY_BUDGET_SPENT,
             )
 
     async def usage(self, user_id: uuid.UUID, *, now: datetime | None = None) -> UsageReport:

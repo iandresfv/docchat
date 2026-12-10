@@ -3,6 +3,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- Error responses carry a `code` naming the exact reason, such as `too-many-pages`, and `params` with the numbers in the message, so a client can word the error in its own language. `type`, `title` and `detail` are unchanged.
+
 ## [1.2.0] - 2026-12-10
 
 Ways to support the public instance, and a sign-in page that says why an account is needed.

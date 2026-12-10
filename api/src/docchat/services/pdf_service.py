@@ -11,6 +11,7 @@ from starlette.concurrency import run_in_threadpool
 from docchat.core.errors import (
     BudgetExceeded,
     Conflict,
+    ErrorCode,
     NotFound,
     PayloadTooLarge,
     PdfTooLarge,
@@ -75,18 +76,18 @@ class PdfService:
         slow work: the client polls its status."""
         if size > self._settings.max_upload_bytes:
             raise PayloadTooLarge(
-                f"The file has {size} bytes; the limit is {self._settings.max_upload_bytes}."
+                f"The file has {size} bytes; the limit is {self._settings.max_upload_bytes}.",
+                code=ErrorCode.FILE_TOO_LARGE,
+                params={"limit": self._settings.max_upload_bytes},
             )
         # The first bytes, not the declared content type: a client can claim anything.
         if file.read(len(PDF_MAGIC)) != PDF_MAGIC:
-            raise UnsupportedMediaType("The file is not a PDF.")
+            raise UnsupportedMediaType("The file is not a PDF.", code=ErrorCode.NOT_A_PDF)
         file.seek(0)
         # pypdf parses the cross-reference table: CPU work, off the event loop.
         pages = await run_in_threadpool(self._extractor.count_pages, file)
         if pages > self._settings.max_pdf_pages:
-            raise PdfTooLarge(
-                f"The PDF has {pages} pages; the limit is {self._settings.max_pdf_pages}."
-            )
+            raise PdfTooLarge(pages, self._settings.max_pdf_pages)
         file.seek(0)
         await self._admit(user_id, pages=pages, size=size)
 
@@ -160,7 +161,9 @@ class PdfService:
         if stored + size > settings.user_storage_bytes:
             raise Conflict(
                 f"Your documents take {_megabytes(stored)} of your "
-                f"{_megabytes(settings.user_storage_bytes)}: delete some to upload this one."
+                f"{_megabytes(settings.user_storage_bytes)}: delete some to upload this one.",
+                code=ErrorCode.STORAGE_FULL,
+                params={"used": stored, "limit": settings.user_storage_bytes},
             )
         now = datetime.now(UTC)
         day = now.replace(hour=0, minute=0, second=0, microsecond=0)
@@ -171,6 +174,8 @@ class PdfService:
                 f"You have uploaded {mine} of today's {settings.user_daily_pages} pages: "
                 "this one would pass the limit. Come back after midnight UTC.",
                 retry_after=retry_after,
+                code=ErrorCode.DAILY_PAGES_SPENT,
+                params={"used": mine, "limit": settings.user_daily_pages},
             )
         cap = settings.global_daily_pages
         if cap and await self._usage.pages_since(day) + pages > cap:
@@ -178,6 +183,7 @@ class PdfService:
                 "This deployment has indexed all the pages it can today: uploads resume after "
                 "midnight UTC.",
                 retry_after=retry_after,
+                code=ErrorCode.DEPLOYMENT_PAGES_SPENT,
             )
 
     async def _owned(self, user_id: uuid.UUID, pdf_id: uuid.UUID) -> Pdf:

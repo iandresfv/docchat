@@ -37,7 +37,9 @@ export const authHandlers = [
     }
     const email = body.email.toLowerCase()
     if (db().users.some((u) => u.email === email)) {
-      return problem(409, "conflict", "Conflict", "email already registered")
+      return problem(409, "conflict", "Conflict", "email already registered", {
+        code: "email-taken",
+      })
     }
     const user = {
       id: uuid(),
@@ -64,7 +66,15 @@ export const authHandlers = [
         u.email === body.email.toLowerCase() && u.password === body.password
     )
     if (!user) {
-      return problem(401, "unauthorized", "Unauthorized", "invalid credentials")
+      return problem(
+        401,
+        "unauthorized",
+        "Unauthorized",
+        "invalid credentials",
+        {
+          code: "invalid-credentials",
+        }
+      )
     }
     refreshCookie.set(user.id)
     return HttpResponse.json({

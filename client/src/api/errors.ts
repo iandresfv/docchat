@@ -1,3 +1,5 @@
+import type { ErrorCode, ErrorParams } from "./types"
+
 /** RFC 9457 problem details as returned by the API. */
 export interface Problem {
   type: string
@@ -7,6 +9,9 @@ export interface Problem {
   instance?: string
   requestId?: string
   errors?: { loc: (string | number)[]; msg: string }[]
+  /** The exact reason, on problems written for the user. */
+  code?: ErrorCode
+  params?: ErrorParams
 }
 
 const SLUG_PREFIX = /^.*\/errors\//
@@ -34,6 +39,8 @@ export class ApiError extends Error {
   readonly slug: ErrorSlug
   readonly title: string
   readonly detail: string | undefined
+  readonly code: ErrorCode | undefined
+  readonly params: ErrorParams
   readonly requestId: string | undefined
   readonly fieldErrors: Problem["errors"]
   /** Seconds from `Retry-After`, when the server sent it. */
@@ -47,6 +54,8 @@ export class ApiError extends Error {
       "unknown") as ErrorSlug
     this.title = problem.title
     this.detail = problem.detail
+    this.code = problem.code
+    this.params = problem.params ?? {}
     this.requestId = problem.requestId
     this.fieldErrors = problem.errors
     this.retryAfter = retryAfter
@@ -166,6 +175,8 @@ export async function toApiError(response: Response): Promise<ApiError> {
           requestId:
             body.requestId ?? response.headers.get("X-Request-ID") ?? undefined,
           errors: body.errors,
+          code: body.code,
+          params: body.params,
         },
         retryAfter
       )

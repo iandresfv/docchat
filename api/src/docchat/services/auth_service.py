@@ -10,7 +10,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 from starlette.concurrency import run_in_threadpool
 
-from docchat.core.errors import Conflict, Unauthorized
+from docchat.core.errors import Conflict, ErrorCode, Unauthorized
 from docchat.core.security import (
     AccessToken,
     create_access_token,
@@ -82,7 +82,7 @@ class AuthService:
             user = await self._users.add(email=email, password_hash=password_hash)
         except IntegrityError as exc:
             await self._session.rollback()
-            raise Conflict("That email is already registered.") from exc
+            raise Conflict("That email is already registered.", code=ErrorCode.EMAIL_TAKEN) from exc
         tokens = await self._issue(user.id, family_id=uuid.uuid4())
         await self._session.commit()
         logger.info("auth.signup", user_id=str(user.id))
@@ -93,7 +93,7 @@ class AuthService:
         hashed = user.password_hash if user else None
         if user is None or not await run_in_threadpool(verify_password, password, hashed):
             # One message for both cases: which emails exist is not the client's business.
-            raise Unauthorized("Invalid email or password.")
+            raise Unauthorized("Invalid email or password.", code=ErrorCode.INVALID_CREDENTIALS)
         user.last_login_at = datetime.now(UTC)
         tokens = await self._issue(user.id, family_id=uuid.uuid4())
         await self._session.commit()

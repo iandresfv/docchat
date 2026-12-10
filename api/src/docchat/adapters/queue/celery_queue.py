@@ -4,7 +4,7 @@ import structlog
 from celery import Celery
 from kombu.exceptions import OperationalError
 
-from docchat.core.errors import UpstreamUnavailable, describe_error
+from docchat.core.errors import ErrorCode, UpstreamUnavailable, describe_error
 from docchat.worker.celery_app import INGEST_PDF_TASK
 
 logger = structlog.get_logger("docchat.queue")
@@ -23,6 +23,7 @@ class CeleryQueue:
             # The broker's own message is for the log; the client gets the API's.
             logger.warning("queue.unreachable", error=describe_error(exc))
             raise UpstreamUnavailable(
-                "Uploads are paused for a moment: try again in a few minutes."
+                "Uploads are paused for a moment: try again in a few minutes.",
+                code=ErrorCode.UPLOADS_PAUSED,
             ) from exc
         return result.id

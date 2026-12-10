@@ -88,7 +88,8 @@ export const conversationHandlers = [
         409,
         "pdf-not-ready",
         "PDF Not Ready",
-        "pdf is still processing"
+        "pdf is still processing",
+        { code: "pdf-not-ready", params: { status: "processing" } }
       )
     }
     const body = ((await request.json().catch(() => ({}))) ??

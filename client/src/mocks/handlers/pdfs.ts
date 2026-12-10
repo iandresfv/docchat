@@ -156,10 +156,25 @@ export const pdfHandlers = [
       )
     }
     if (file.size > MAX_BYTES) {
-      return problem(413, "payload-too-large", "Payload Too Large", "max 20 MB")
+      return problem(
+        413,
+        "payload-too-large",
+        "Payload Too Large",
+        "max 20 MB",
+        {
+          code: "file-too-large",
+          params: { limit: MAX_BYTES },
+        }
+      )
     }
     if (!file.isPdf && !file.name.toLowerCase().endsWith(".pdf")) {
-      return problem(415, "unsupported-media-type", "Unsupported Media Type")
+      return problem(
+        415,
+        "unsupported-media-type",
+        "Unsupported Media Type",
+        undefined,
+        { code: "not-a-pdf" }
+      )
     }
     // Deterministic knobs to exercise every UI path from the browser.
     const lower = file.name.toLowerCase()
@@ -168,7 +183,8 @@ export const pdfHandlers = [
         422,
         "validation-error",
         "Validation Error",
-        "PDF has 312 pages"
+        "PDF has 312 pages",
+        { code: "too-many-pages", params: { pages: 312, limit: 200 } }
       )
     }
     const pages = Math.max(1, Math.min(200, Math.round(file.size / 60_000)))

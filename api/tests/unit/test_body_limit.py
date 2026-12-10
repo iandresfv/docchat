@@ -39,6 +39,8 @@ async def test_rejects_a_declared_length_over_the_limit(client: httpx.AsyncClien
     assert response.status_code == 413
     assert response.headers["content-type"] == "application/problem+json"
     assert response.json()["type"].endswith("/payload-too-large")
+    assert response.json()["code"] == "file-too-large"
+    assert response.json()["params"] == {"limit": 1}
 
 
 async def test_stops_reading_a_chunked_body_over_the_limit(client: httpx.AsyncClient) -> None:
@@ -51,3 +53,4 @@ async def test_stops_reading_a_chunked_body_over_the_limit(client: httpx.AsyncCl
     assert "content-length" not in response.request.headers
     assert response.status_code == 413
     assert response.json()["type"].endswith("/payload-too-large")
+    assert (response.json()["code"], response.json()["params"]) == ("file-too-large", {"limit": 1})

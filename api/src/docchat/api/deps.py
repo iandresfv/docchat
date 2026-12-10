@@ -16,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from docchat.adapters.pdf.pypdf_extractor import PypdfExtractor
 from docchat.api.oauth import IdentityProviders
 from docchat.api.resources import Resources
-from docchat.core.errors import NotFound, Unauthorized
+from docchat.core.errors import ErrorCode, NotFound, Unauthorized
 from docchat.core.rate_limit import RateLimiter
 from docchat.core.security import decode_access_token
 from docchat.core.settings import Settings
@@ -212,7 +212,10 @@ async def limit_auth_attempts(
     proxy reports. Counting by the peer alone would put every visitor in the proxy's bucket."""
     address = scope_client_ip(request.scope, trusted_networks(settings))
     await RateLimiter(resources.redis).hit(
-        f"auth:{address}", limit=settings.rate_limit_auth_per_min, window_seconds=60
+        f"auth:{address}",
+        limit=settings.rate_limit_auth_per_min,
+        window_seconds=60,
+        code=ErrorCode.TOO_MANY_ATTEMPTS,
     )
 
 
@@ -225,5 +228,8 @@ async def limit_uploads(
     user_id: CurrentUserId, resources: ResourcesDep, settings: SettingsDep
 ) -> None:
     await RateLimiter(resources.redis).hit(
-        f"uploads:{user_id}", limit=settings.rate_limit_uploads_per_hour, window_seconds=3600
+        f"uploads:{user_id}",
+        limit=settings.rate_limit_uploads_per_hour,
+        window_seconds=3600,
+        code=ErrorCode.TOO_MANY_UPLOADS,
     )

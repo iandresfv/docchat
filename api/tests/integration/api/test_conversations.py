@@ -88,6 +88,8 @@ async def test_a_pdf_that_is_not_ready_cannot_get_a_conversation(
     assert response.status_code == 409
     assert response.json()["type"].endswith("/pdf-not-ready")
     assert "is failed" in response.json()["detail"]
+    assert response.json()["code"] == "pdf-not-ready"
+    assert response.json()["params"] == {"status": "failed"}
 
 
 async def test_list_is_newest_first_and_detail_has_the_messages(

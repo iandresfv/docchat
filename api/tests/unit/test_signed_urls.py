@@ -22,8 +22,9 @@ def test_a_signed_link_verifies_until_it_expires() -> None:
 
     assert key == "pdfs/u/p.pdf" and expires == NOW + 600 and filename == "Report.pdf"
     signer.verify(key, expires=expires, filename=filename, signature=signature, now=NOW + 599)
-    with pytest.raises(Forbidden, match="expired"):
+    with pytest.raises(Forbidden, match="expired") as expired:
         signer.verify(key, expires=expires, filename=filename, signature=signature, now=NOW + 601)
+    assert expired.value.code == "link-expired"
 
 
 @pytest.mark.parametrize(

@@ -8,7 +8,7 @@ import structlog
 from redis.asyncio import Redis
 from redis.exceptions import RedisError
 
-from docchat.core.errors import RateLimited
+from docchat.core.errors import ErrorCode, RateLimited
 
 logger = structlog.get_logger("docchat.rate_limit")
 
@@ -17,9 +17,9 @@ class RateLimiter:
     def __init__(self, redis: Redis) -> None:
         self._redis = redis
 
-    async def hit(self, key: str, *, limit: int, window_seconds: int) -> None:
-        """Count one request against `key`; raise `RateLimited` once `limit` is passed in the
-        current window.
+    async def hit(self, key: str, *, limit: int, window_seconds: int, code: ErrorCode) -> None:
+        """Count one request against `key`; raise `RateLimited`, named by `code`, once `limit` is
+        passed in the current window.
 
         Fails open: when Redis does not answer, the request goes through and the event is
         logged. Availability matters more than enforcement here.
@@ -39,7 +39,9 @@ class RateLimiter:
         if count > limit:
             retry_after = math.ceil((window + 1) * window_seconds - now)
             raise RateLimited(
-                f"Too many attempts: try again in {retry_after} s.", retry_after=retry_after
+                f"Too many attempts: try again in {retry_after} s.",
+                retry_after=retry_after,
+                code=code,
             )
 
 

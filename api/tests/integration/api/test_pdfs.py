@@ -88,6 +88,11 @@ async def test_upload_rejects_what_is_not_an_acceptable_pdf(
     assert (not_pdf.status_code, problem_slug(not_pdf)) == (415, "unsupported-media-type")
     assert (broken.status_code, problem_slug(broken)) == (422, "validation-error")
     assert too_long.status_code == 422 and "3 pages" in too_long.json()["detail"]
+    assert (not_pdf.json()["code"], broken.json()["code"]) == ("not-a-pdf", "pdf-unreadable")
+    assert too_long.json()["code"] == "too-many-pages"
+    assert too_long.json()["params"] == {"pages": 3, "limit": 2}
+    assert too_big.json()["code"] == "file-too-large"
+    assert too_big.json()["params"] == {"limit": 2000}
     assert (too_big.status_code, problem_slug(too_big)) == (413, "payload-too-large")
     assert no_file.status_code == 422
     assert no_file.json()["errors"][0]["loc"] == ["body", "file"]
@@ -104,6 +109,8 @@ async def test_uploads_are_rate_limited_per_user(
 
     assert (response.status_code, problem_slug(response)) == (429, "rate-limited")
     assert int(response.headers["retry-after"]) <= 3600
+    assert response.json()["code"] == "too-many-uploads"
+    assert response.json()["params"] == {"retryAfter": int(response.headers["retry-after"])}
 
 
 async def test_a_user_cannot_keep_more_than_their_storage(
@@ -119,6 +126,8 @@ async def test_a_user_cannot_keep_more_than_their_storage(
     room_again = await upload(client, ana, content)
 
     assert (full.status_code, problem_slug(full)) == (409, "conflict")
+    assert full.json()["code"] == "storage-full"
+    assert full.json()["params"] == {"used": len(content) * 2, "limit": len(content) * 2}
     assert room_again.status_code == 202
 
 
@@ -137,6 +146,8 @@ async def test_pages_per_day_are_capped_per_user_and_for_everyone(
 
     assert (anas.status_code, problem_slug(anas)) == (429, "budget-exceeded")
     assert "2 of today's 3 pages" in anas.json()["detail"]
+    assert anas.json()["code"] == "daily-pages-spent"
+    assert anas.json()["params"] == {"used": 2, "limit": 3}
     assert (bobs.status_code, problem_slug(bobs)) == (429, "budget-exceeded")
     assert 0 < int(bobs.headers["retry-after"]) <= 86_400
 

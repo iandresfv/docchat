@@ -51,6 +51,9 @@ deploy/k8s/     kustomize base and overlays
   `run_in_threadpool`.
 - **TypeScript** — strict mode. The API types in `client/src/api/types.ts` follow
   `api/docs/openapi.json`; change both in the same pull request.
+- **Errors** — a problem the user reads carries a `code` (`ErrorCode` in `core/errors.py`) and
+  the numbers of its message in `params`; the client words it from the code. `detail` stays
+  English, for the CLI and the logs.
 - **Commits** — [Conventional Commits](https://www.conventionalcommits.org). One pull request
   per logical change, squash-merged, at most ~400 changed lines.
 - **CHANGELOG** — every pull request adds its own bullet under `[Unreleased]`, in user-facing

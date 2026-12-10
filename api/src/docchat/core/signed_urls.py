@@ -10,7 +10,7 @@ import hmac
 import time
 from urllib.parse import quote, urlencode
 
-from docchat.core.errors import Forbidden
+from docchat.core.errors import ErrorCode, Forbidden
 
 FILES_PATH = "/api/v1/files"
 
@@ -33,9 +33,9 @@ class UrlSigner:
         """Raises `Forbidden` when the signature does not match or the link has expired."""
         # compare_digest takes as long whatever the inputs: no timing hint about the right MAC.
         if not hmac.compare_digest(self._mac(key, expires, filename), signature):
-            raise Forbidden("The link is not valid.")
+            raise Forbidden("The link is not valid.", code=ErrorCode.LINK_INVALID)
         if (time.time() if now is None else now) > expires:
-            raise Forbidden("The link has expired: ask for a new one.")
+            raise Forbidden("The link has expired: ask for a new one.", code=ErrorCode.LINK_EXPIRED)
 
     def _mac(self, key: str, expires: int, filename: str) -> str:
         message = f"{key}\n{expires}\n{filename}".encode()

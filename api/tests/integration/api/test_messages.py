@@ -110,6 +110,7 @@ async def test_an_upstream_failure_is_a_503_and_leaves_no_trace(
     response = await ask(client, ana, conversation_id, "Anyone there?")
 
     assert (response.status_code, slug(response)) == (503, "upstream-unavailable")
+    assert response.json()["code"] == "model-unavailable"
     detail = await client.get(f"/api/v1/conversations/{conversation_id}", headers=ana.headers)
     assert detail.json()["messages"] == []  # retrying will not leave the question twice
 
@@ -151,6 +152,7 @@ async def test_questions_are_rate_limited_per_user(
 
     assert (response.status_code, slug(response)) == (429, "rate-limited")
     assert "retry-after" in response.headers
+    assert response.json()["code"] == "too-many-messages"
 
 
 async def test_a_full_conversation_refuses_more_questions(
@@ -163,6 +165,10 @@ async def test_a_full_conversation_refuses_more_questions(
 
     assert (response.status_code, slug(response)) == (409, "conflict")
     assert "start a new one" in response.json()["detail"]
+    assert (response.json()["code"], response.json()["params"]) == (
+        "conversation-full",
+        {"limit": 2},
+    )
 
 
 async def test_another_users_conversation_does_not_exist_for_them(

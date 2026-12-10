@@ -69,6 +69,8 @@ export async function uploadFile<T>(
       detail: body.detail,
       requestId: body.requestId,
       errors: body.errors,
+      code: body.code,
+      params: body.params,
     },
     res.retryAfter
   )

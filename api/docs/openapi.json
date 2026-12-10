@@ -1963,6 +1963,37 @@
         "type": "object",
         "title": "CreateConversation"
       },
+      "ErrorCode": {
+        "type": "string",
+        "enum": [
+          "invalid-credentials",
+          "email-taken",
+          "too-many-attempts",
+          "too-many-messages",
+          "too-many-uploads",
+          "too-many-requests",
+          "conversation-full",
+          "daily-tokens-spent",
+          "monthly-budget-spent",
+          "file-too-large",
+          "not-a-pdf",
+          "too-many-pages",
+          "pdf-unreadable",
+          "pdf-without-text",
+          "pdf-encrypted",
+          "storage-full",
+          "daily-pages-spent",
+          "deployment-pages-spent",
+          "uploads-paused",
+          "model-unavailable",
+          "answer-in-progress",
+          "pdf-not-ready",
+          "link-invalid",
+          "link-expired"
+        ],
+        "title": "ErrorCode",
+        "description": "The exact reason of a problem the user reads, as an RFC 9457 extension member.\n\n`type` names the kind of problem and `detail` words it in English; `code`, with the numbers\nin `params`, lets a client word it in its own language. Problems the user never reads (a\nmissing resource, an expired token, a field Pydantic rejects) carry no code."
+      },
       "ExperimentSummaryOut": {
         "properties": {
           "combinations": {
@@ -2534,6 +2565,45 @@
               }
             ],
             "title": "Errors"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The exact reason, for a client to word the problem in its own language. Only on problems written for the user."
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Params",
+            "description": "The numbers and names in `detail`, by name: `limit`, `pages`, `used`, `retryAfter` (seconds), `status`.",
+            "examples": [
+              {
+                "limit": 200,
+                "pages": 250
+              }
+            ]
           }
         },
         "type": "object",
