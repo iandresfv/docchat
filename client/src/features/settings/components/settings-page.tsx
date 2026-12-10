@@ -39,27 +39,27 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { deleteAccount, signOut } from "@/features/auth/session"
-import { useLocale } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 import { formatCost, formatTokens } from "@/lib/format"
-import { strings } from "@/lib/strings"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
 import { type Theme, usePreferences } from "@/stores/preferences"
 import { useSession } from "@/stores/session"
 
 export function SettingsPage() {
-  useBreadcrumbs([{ label: strings.nav.settings }])
+  const t = useT()
+  useBreadcrumbs([{ label: t.nav.settings }])
 
   return (
     <div className="p-4 md:p-6">
       <div className="mx-auto flex w-full max-w-3xl flex-col gap-6">
-        <PageHeader title={strings.nav.settings} />
+        <PageHeader title={t.nav.settings} />
         <AppearanceSection />
         <ChatSection />
         <UsageSection />
         <AccountSection />
         <Section
-          title="Keyboard shortcuts"
-          description="Press ? anywhere to see these."
+          title={t.shortcuts.title}
+          description={t.settings.shortcutsHint}
         >
           <ShortcutsTable />
         </Section>
@@ -74,7 +74,7 @@ function Section({
   children,
 }: {
   title: string
-  description?: string
+  description?: ReactNode
   children: ReactNode
 }) {
   return (
@@ -97,7 +97,7 @@ function Row({
   children,
 }: {
   label: string
-  hint?: string
+  hint?: ReactNode
   htmlFor?: string
   children: ReactNode
 }) {
@@ -113,24 +113,22 @@ function Row({
 }
 
 function AppearanceSection() {
+  const t = useT()
   const theme = usePreferences((s) => s.theme)
   const setTheme = usePreferences((s) => s.setTheme)
   return (
-    <Section title="Appearance">
-      <Row label="Theme" hint="System follows your operating system setting.">
+    <Section title={t.settings.appearance}>
+      <Row label={t.settings.theme} hint={t.settings.themeHint}>
         <RadioGroup
-          aria-label="Theme"
+          aria-label={t.settings.theme}
           value={theme}
           onValueChange={(value) => setTheme(value as Theme)}
           className="flex gap-4"
         >
           {(["system", "light", "dark"] as const).map((value) => (
-            <label
-              key={value}
-              className="flex items-center gap-2 text-sm capitalize"
-            >
+            <label key={value} className="flex items-center gap-2 text-sm">
               <RadioGroupItem value={value} />
-              {value}
+              {t.theme[value]}
             </label>
           ))}
         </RadioGroup>
@@ -140,28 +138,21 @@ function AppearanceSection() {
 }
 
 function ChatSection() {
+  const t = useT().settings
   const streamAnswers = usePreferences((s) => s.streamAnswers)
   const setStreamAnswers = usePreferences((s) => s.setStreamAnswers)
   const showUsage = usePreferences((s) => s.showUsage)
   const setShowUsage = usePreferences((s) => s.setShowUsage)
   return (
-    <Section title="Chat">
-      <Row
-        label="Stream answers by default"
-        hint="Show tokens as they arrive. You can still toggle it per conversation."
-        htmlFor="pref-stream"
-      >
+    <Section title={t.chat}>
+      <Row label={t.streamAnswers} hint={t.streamHint} htmlFor="pref-stream">
         <Switch
           id="pref-stream"
           checked={streamAnswers}
           onCheckedChange={setStreamAnswers}
         />
       </Row>
-      <Row
-        label="Show token usage under answers"
-        hint="Latency, tokens in/out and cost of each answer."
-        htmlFor="pref-usage"
-      >
+      <Row label={t.showUsage} hint={t.showUsageHint} htmlFor="pref-usage">
         <Switch
           id="pref-usage"
           checked={showUsage}
@@ -175,9 +166,10 @@ function ChatSection() {
 function UsageSection() {
   const usage = useQuery({ queryKey: ["usage", "me"], queryFn: usageApi.me })
   const locale = useLocale()
+  const t = useT()
 
   return (
-    <Section title="Usage" description="Tokens and cost of your answers.">
+    <Section title={t.settings.usage} description={t.settings.usageDescription}>
       {usage.isPending ? (
         <div className="space-y-3">
           <Skeleton className="h-16 rounded-lg" />
@@ -185,7 +177,7 @@ function UsageSection() {
         </div>
       ) : usage.isError ? (
         <Alert variant="destructive">
-          <AlertTitle>Couldn't load usage.</AlertTitle>
+          <AlertTitle>{t.settings.usageFailed}</AlertTitle>
           <AlertAction>
             <Button
               size="sm"
@@ -193,15 +185,15 @@ function UsageSection() {
               onClick={() => void usage.refetch()}
             >
               <RefreshCw data-icon="inline-start" />
-              Retry
+              {t.common.retry}
             </Button>
           </AlertAction>
         </Alert>
       ) : (
         <>
           <div className="grid gap-3 sm:grid-cols-2">
-            <UsageTile label="Today" period={usage.data.today} />
-            <UsageTile label="This month" period={usage.data.month} />
+            <UsageTile label={t.settings.today} period={usage.data.today} />
+            <UsageTile label={t.settings.month} period={usage.data.month} />
           </div>
           <Progress
             value={Math.min(
@@ -212,8 +204,10 @@ function UsageSection() {
             )}
           >
             <ProgressLabel>
-              Daily budget {formatTokens(usage.data.today.tokens, locale)} /{" "}
-              {formatTokens(usage.data.limits.daily_tokens, locale)} tokens
+              {t.settings.dailyBudget(
+                formatTokens(usage.data.today.tokens, locale),
+                formatTokens(usage.data.limits.daily_tokens, locale)
+              )}
             </ProgressLabel>
             <ProgressValue />
           </Progress>
@@ -225,14 +219,15 @@ function UsageSection() {
 
 function UsageTile({ label, period }: { label: string; period: UsagePeriod }) {
   const locale = useLocale()
+  const t = useT().settings
   return (
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <dl className="mt-2 grid grid-cols-3 gap-2">
         {[
-          ["Tokens", formatTokens(period.tokens, locale)],
-          ["Messages", String(period.messages)],
-          ["Cost", formatCost(period.cost_usd, locale)],
+          [t.tokens, formatTokens(period.tokens, locale)],
+          [t.messages, String(period.messages)],
+          [t.cost, formatCost(period.cost_usd, locale)],
         ].map(([term, value]) => (
           <div key={term}>
             <dt className="text-xs text-muted-foreground">{term}</dt>
@@ -245,6 +240,7 @@ function UsageTile({ label, period }: { label: string; period: UsagePeriod }) {
 }
 
 function AccountSection() {
+  const t = useT()
   const user = useSession((s) => s.user)
   const signOutMutation = useMutation({
     mutationFn: (everywhere: boolean) => signOut({ everywhere }),
@@ -252,8 +248,8 @@ function AccountSection() {
   const pending = signOutMutation.isPending
 
   return (
-    <Section title="Account">
-      <Row label="Email" htmlFor="account-email">
+    <Section title={t.settings.account}>
+      <Row label={t.auth.email} htmlFor="account-email">
         <Input
           id="account-email"
           value={user?.email ?? ""}
@@ -268,7 +264,7 @@ function AccountSection() {
           onClick={() => signOutMutation.mutate(false)}
         >
           {pending && !signOutMutation.variables ? <Spinner /> : <LogOut />}
-          Sign out
+          {t.auth.signOut}
         </Button>
         <Button
           variant="destructive"
@@ -276,7 +272,7 @@ function AccountSection() {
           onClick={() => signOutMutation.mutate(true)}
         >
           {pending && signOutMutation.variables && <Spinner />}
-          Sign out everywhere
+          {t.settings.signOutEverywhere}
         </Button>
       </div>
       <DeleteAccountRow />
@@ -288,17 +284,18 @@ function DeleteAccountRow() {
   const [open, setOpen] = useState(false)
   const remove = useMutation({ mutationFn: deleteAccount })
   const locale = useLocale()
+  const t = useT()
 
   return (
     <div className="flex flex-col gap-3 border-t pt-5 md:flex-row md:items-center md:justify-between md:gap-6">
       <div className="space-y-0.5">
-        <p className="text-sm font-medium">Delete account</p>
+        <p className="text-sm font-medium">{t.settings.deleteAccount}</p>
         <p className="text-xs text-muted-foreground">
-          Deletes your documents, conversations and scores for good. See{" "}
-          <Link to="/privacy" className="underline underline-offset-4">
-            what DocChat keeps
-          </Link>
-          .
+          {t.settings.deleteHint(
+            <Link to="/privacy" className="underline underline-offset-4">
+              {t.settings.deleteHintLink}
+            </Link>
+          )}
         </p>
       </div>
       <Button
@@ -307,7 +304,7 @@ function DeleteAccountRow() {
         onClick={() => setOpen(true)}
       >
         <Trash2 />
-        Delete account
+        {t.settings.deleteAccount}
       </Button>
       <AlertDialog
         open={open}
@@ -317,10 +314,9 @@ function DeleteAccountRow() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete your account?</AlertDialogTitle>
+            <AlertDialogTitle>{t.settings.deleteTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              Every document, conversation and score in it is deleted, and you
-              are signed out everywhere. This cannot be undone.
+              {t.settings.deleteDescription}
             </AlertDialogDescription>
           </AlertDialogHeader>
           {remove.isError && (
@@ -331,7 +327,7 @@ function DeleteAccountRow() {
           )}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={remove.isPending}>
-              Cancel
+              {t.common.cancel}
             </AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
@@ -343,7 +339,7 @@ function DeleteAccountRow() {
               }}
             >
               {remove.isPending && <Spinner />}
-              Delete account
+              {t.settings.deleteAccount}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
