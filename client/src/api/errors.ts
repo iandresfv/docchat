@@ -1,3 +1,6 @@
+import type { Locale } from "@/i18n/locales"
+import { messages } from "@/i18n/messages"
+
 import type { ErrorCode, ErrorParams } from "./types"
 
 /** RFC 9457 problem details as returned by the API. */
@@ -33,6 +36,12 @@ export type ErrorSlug =
   | "network"
   | "aborted"
   | "unknown"
+
+/** The slugs with a title of their own; the rest read as "Something went wrong". */
+export type TitledSlug = Exclude<
+  ErrorSlug,
+  "internal" | "network" | "aborted" | "unknown"
+>
 
 export class ApiError extends Error {
   readonly status: number
@@ -98,53 +107,55 @@ export interface ErrorText {
   requestId?: string
 }
 
-const UNAVAILABLE = "Temporarily unavailable"
-
-/** Titles in words, not HTTP reason phrases ("Unprocessable Entity", "Bad Gateway"). */
-const TITLES: Partial<Record<ErrorSlug, string>> = {
-  "validation-error": "Check what you entered",
-  unauthorized: "You are signed out",
-  forbidden: "Not allowed",
-  "not-found": "Not found",
-  conflict: "Not possible right now",
-  "pdf-not-ready": "The document is still being indexed",
-  "payload-too-large": "The file is too large",
-  "unsupported-media-type": "Only PDF files are accepted",
-  "rate-limited": "Too many requests",
-  "budget-exceeded": "Limit reached",
-  "upstream-unavailable": UNAVAILABLE,
-}
-
-const SOMETHING_WENT_WRONG = "Something went wrong"
-const ON_OUR_SIDE =
-  "The problem is on our side. Try again, and if it keeps happening, mention the request ID."
-const RESTARTING = "The service is busy or restarting. Try again in a minute."
+/** The language the API writes `detail` in. */
+const API_LOCALE: Locale = "en"
 
 /**
- * What to tell the user about an error. A 4xx carries the API's own words for the user; a
- * 5xx says only that the failure is on the server, because its detail, if any, is not
- * written for them. A gateway's 502, 503 or 504 (a restart, a deploy) reads as temporary.
+ * The detail of a problem the API wrote for the user: worded from its `code`; failing that,
+ * the API's own `detail`, but only for a reader of the API's language. A screen never mixes
+ * languages: without a code, another language gets the title alone.
  */
-export function describeError(error: unknown): ErrorText {
-  if (!isApiError(error)) return { title: SOMETHING_WENT_WRONG }
-  if (error.slug === "network" || error.slug === "aborted") {
-    return { title: error.title, detail: error.detail }
-  }
+export function problemDetail(
+  error: ApiError,
+  locale: Locale
+): string | undefined {
+  const worded: Partial<Record<ErrorCode, (p: ErrorParams) => string>> =
+    messages[locale].errors.code
+  const word = error.code ? worded[error.code] : undefined
+  if (word) return word(error.params)
+  return locale === API_LOCALE ? error.detail : undefined
+}
+
+/**
+ * What to tell the user about an error, in `locale`. A 4xx says why, from its code (see
+ * `problemDetail`); a 5xx says only that the failure is on the server, because its detail, if
+ * any, is not written for them. A gateway's 502, 503 or 504 (a restart, a deploy) reads as
+ * temporary.
+ */
+export function describeError(error: unknown, locale: Locale): ErrorText {
+  const t = messages[locale].errors
+  if (!isApiError(error)) return { title: t.somethingWentWrong }
+  if (error.slug === "network") return { ...t.network }
+  if (error.slug === "aborted") return { title: t.aborted }
   if (error.status < 500) {
+    const titles: Partial<Record<ErrorSlug, string>> = t.titles
     return {
-      title: TITLES[error.slug] ?? SOMETHING_WENT_WRONG,
-      detail: error.detail,
+      title: titles[error.slug] ?? t.somethingWentWrong,
+      detail: problemDetail(error, locale),
     }
   }
   if (error.slug === "upstream-unavailable") {
-    return { title: UNAVAILABLE, detail: error.detail ?? RESTARTING }
+    return {
+      title: t.unavailable,
+      detail: problemDetail(error, locale) ?? t.restarting,
+    }
   }
   if ([502, 503, 504].includes(error.status)) {
-    return { title: UNAVAILABLE, detail: RESTARTING }
+    return { title: t.unavailable, detail: t.restarting }
   }
   return {
-    title: SOMETHING_WENT_WRONG,
-    detail: ON_OUR_SIDE,
+    title: t.somethingWentWrong,
+    detail: t.onOurSide,
     requestId: error.requestId,
   }
 }
