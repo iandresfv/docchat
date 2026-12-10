@@ -215,14 +215,14 @@ export const es: Messages = {
     deleteAccount: "Eliminar cuenta",
     deleteHint: (link) => (
       <>
-        Borra para siempre tus documentos, conversaciones y puntajes. Revisa{" "}
-        {link}.
+        Borra para siempre tus documentos, conversaciones y calificaciones.
+        Revisa {link}.
       </>
     ),
     deleteHintLink: "qué guarda DocChat",
     deleteTitle: "¿Eliminar tu cuenta?",
     deleteDescription:
-      "Se borran todos sus documentos, conversaciones y puntajes, y se cierra tu sesión en todos los dispositivos. No se puede deshacer.",
+      "Se borran todos sus documentos, conversaciones y calificaciones, y se cierra tu sesión en todos los dispositivos. No se puede deshacer.",
     shortcutsHint: "Presiona ? en cualquier parte para verlos.",
   },
   library: {
@@ -406,6 +406,54 @@ export const es: Messages = {
       you: "Tú",
       sources: "Fuentes",
       fileName: "conversacion",
+    },
+  },
+  experiments: {
+    description:
+      "Cada conversación nueva recibe un LLM, un recuperador y una estrategia de memoria. Las calificaciones de las respuestas influyen en esa elección (ε-greedy, ε = 0,2).",
+    includePinned: "Incluir las conversaciones fijadas",
+    updated: (when) => `Actualizado ${when}`,
+    refresh: "Actualizar",
+    loadFailed: "No se pudo cargar el resumen de los experimentos.",
+    emptyTitle: "Todavía no hay calificaciones",
+    emptyDescription:
+      "Califica algunas respuestas en una conversación para comparar configuraciones.",
+    goToLibrary: "Ir a la biblioteca",
+    meanPerComponent: "Calificación media por componente",
+    combinations: "Combinaciones",
+    dimmed: "Las filas con menos de 5 calificaciones se ven atenuadas.",
+    components: "Componentes",
+    enabled: "activo",
+    disabled: "inactivo",
+    noRatings: "Todavía no hay calificaciones para este eje.",
+    barLabel: (arm, mean, ratings) =>
+      `${arm}, media ${mean} con ${ratings} calificaciones`,
+    mean: (mean) => `media ${mean}`,
+    needsMoreRatings: "faltan calificaciones",
+    columns: {
+      conversations: "Conversaciones",
+      scores: "Calificaciones",
+      mean: "Media",
+    },
+    startPinned: "Empezar una conversación fijada",
+    startPinnedWith: (llm, retriever, memory) =>
+      `Empezar una conversación fijada con ${llm}, ${retriever}, ${memory}`,
+    uploadFirst: "Primero sube un PDF y espera a que esté listo.",
+    chooseDocument: "Elige un documento",
+    start: "Empezar",
+    arms: {
+      "haiku-5-5":
+        "Claude Haiku 5.5, esfuerzo bajo, sin pensamiento extendido (predeterminado)",
+      "haiku-4-5": "Claude Haiku 4.5, la generación anterior; 10× más caro",
+      "sonnet-5-5": "Claude Sonnet 5.5; desactivado salvo que esté en LLM_ARMS",
+      sim_k4: "Búsqueda por similitud, k = 4",
+      mmr_k4: "MMR, k = 4, fetch_k = 16, λ = 0,5",
+      mmr_k8: "MMR, k = 8, fetch_k = 24, λ = 0,7",
+      buffer:
+        "Todos los mensajes, recortados al presupuesto de tokens del historial",
+      window_6: "Los últimos 6 mensajes (3 turnos)",
+      summary:
+        "Resumen continuo que se renueva cada 4 turnos, más los últimos 2 mensajes",
     },
   },
   common: {

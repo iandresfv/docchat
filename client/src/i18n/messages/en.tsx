@@ -417,6 +417,44 @@ export const en = {
       fileName: "conversation",
     },
   },
+  experiments: {
+    description:
+      "Every new conversation is assigned an LLM, a retriever and a memory strategy. Ratings on answers feed back into the choice (ε-greedy, ε = 0.2).",
+    includePinned: "Include pinned conversations",
+    updated: (when: string) => `Updated ${when}`,
+    refresh: "Refresh",
+    loadFailed: "Couldn't load the experiment summary.",
+    emptyTitle: "No ratings yet",
+    emptyDescription: "Rate a few answers in a conversation to compare setups.",
+    goToLibrary: "Go to Library",
+    meanPerComponent: "Mean rating per component",
+    combinations: "Combinations",
+    dimmed: "Rows with fewer than 5 ratings are dimmed.",
+    components: "Components",
+    enabled: "enabled",
+    disabled: "disabled",
+    noRatings: "No ratings for this axis yet.",
+    barLabel: (arm: string, mean: string, ratings: number) =>
+      `${arm}, mean ${mean} from ${ratings} ratings`,
+    mean: (mean: string) => `mean ${mean}`,
+    needsMoreRatings: "needs more ratings",
+    columns: {
+      conversations: "Conversations",
+      scores: "Ratings",
+      mean: "Mean",
+    },
+    startPinned: "Start pinned conversation",
+    startPinnedWith: (llm: string, retriever: string, memory: string) =>
+      `Start pinned conversation with ${llm}, ${retriever}, ${memory}`,
+    uploadFirst: "Upload a PDF and wait until it's ready first.",
+    chooseDocument: "Choose a document",
+    start: "Start",
+    /**
+     * Arm descriptions by id, for languages other than the API's. An arm missing here shows the
+     * API's English description.
+     */
+    arms: {} as Partial<Record<string, string>>,
+  },
   common: {
     retry: "Retry",
     cancel: "Cancel",

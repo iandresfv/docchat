@@ -1,7 +1,10 @@
 import { useQuery } from "@tanstack/react-query"
 
 import { experimentsApi } from "@/api/endpoints/experiments"
-import type { Axis, ComponentCatalog } from "@/api/types"
+import type { Arm, Axis, ComponentCatalog } from "@/api/types"
+import type { Locale } from "@/i18n/locales"
+import { messages } from "@/i18n/messages"
+import { formatScore } from "@/lib/format"
 
 export const experimentKeys = {
   all: ["experiments"] as const,
@@ -20,9 +23,9 @@ export function useExperimentSummary(includePinned: boolean) {
 /** Below this many ratings an arm's mean is shown as unreliable. */
 export const LOW_SAMPLE = 5
 
-export function formatMean(mean: number | null): string {
+export function formatMean(mean: number | null, locale: Locale): string {
   if (mean === null) return "—"
-  const fixed = mean.toFixed(2)
+  const fixed = formatScore(mean, locale)
   return mean > 0 ? `+${fixed}` : fixed
 }
 
@@ -35,10 +38,17 @@ export function useComponentCatalog() {
   })
 }
 
+/** An arm's description in `locale`; the API's English when the dictionary lacks the arm. */
+export function armText(arm: Arm, locale: Locale): string {
+  return messages[locale].experiments.arms[arm.id] ?? arm.description
+}
+
 export function armDescription(
   catalog: ComponentCatalog | undefined,
   axis: Axis,
-  id: string
+  id: string,
+  locale: Locale
 ): string | undefined {
-  return catalog?.[axis].find((arm) => arm.id === id)?.description
+  const arm = catalog?.[axis].find((a) => a.id === id)
+  return arm && armText(arm, locale)
 }

@@ -19,8 +19,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
-import { useComponentCatalog } from "@/features/experiments/queries"
-import { useT } from "@/i18n/use-t"
+import { armText, useComponentCatalog } from "@/features/experiments/queries"
+import { useLocale, useT } from "@/i18n/use-t"
 
 const axes: Axis[] = ["llm", "retriever", "memory"]
 
@@ -43,6 +43,7 @@ export function PinConversationDialog({
 }) {
   const { data: catalog } = useComponentCatalog()
   const t = useT()
+  const locale = useLocale()
   const [value, setValue] = useState<Partial<Components>>(initial ?? {})
   const complete = axes.every((axis) => !!value[axis])
 
@@ -77,7 +78,7 @@ export function PinConversationDialog({
                     >
                       <span className="font-mono text-xs">{arm.id}</span>
                       <span className="truncate text-muted-foreground">
-                        {arm.description}
+                        {armText(arm, locale)}
                       </span>
                     </SelectItem>
                   ))}

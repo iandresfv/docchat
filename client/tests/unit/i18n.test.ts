@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest"
 
+import { armText, formatMean } from "@/features/experiments/queries"
 import { conversationTitle } from "@/features/workspace/title"
 import { LOCALES, resolveLocale } from "@/i18n/locales"
 import { messages } from "@/i18n/messages"
@@ -78,5 +79,21 @@ describe("plural forms in the dictionaries", () => {
     expect(messages.es.library.pages(1)).toBe("1 página")
     expect(messages.es.workspace.messages(0)).toBe("0 mensajes")
     expect(messages.en.library.conversations(1)).toBe("1 conversation")
+  })
+})
+
+describe("experiments in another language", () => {
+  const arm = { id: "mmr_k4", description: "MMR, k = 4", enabled: true }
+
+  it("describes an arm from the dictionary, or the API's English for a new one", () => {
+    expect(armText(arm, "es")).toBe("MMR, k = 4, fetch_k = 16, λ = 0,5")
+    expect(armText(arm, "en")).toBe("MMR, k = 4")
+    expect(armText({ ...arm, id: "new_arm" }, "es")).toBe("MMR, k = 4")
+  })
+
+  it("prints a mean with the locale's decimal separator", () => {
+    expect(formatMean(0.5, "es")).toBe("+0,50")
+    expect(formatMean(-0.25, "en")).toBe("-0.25")
+    expect(formatMean(null, "es")).toBe("—")
   })
 })

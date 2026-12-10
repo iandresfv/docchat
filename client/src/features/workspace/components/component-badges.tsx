@@ -11,7 +11,7 @@ import {
   armDescription,
   useComponentCatalog,
 } from "@/features/experiments/queries"
-import { useT } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 
 const axes: Axis[] = ["llm", "retriever", "memory"]
 
@@ -25,6 +25,7 @@ export function ComponentBadges({
 }) {
   const { data: catalog } = useComponentCatalog()
   const t = useT().workspace
+  const locale = useLocale()
   return (
     <div className="flex flex-wrap items-center gap-1">
       {axes.map((axis) => (
@@ -41,7 +42,7 @@ export function ComponentBadges({
           </TooltipTrigger>
           <TooltipContent>
             {t.axes[axis]}:{" "}
-            {armDescription(catalog, axis, components[axis]) ??
+            {armDescription(catalog, axis, components[axis], locale) ??
               components[axis]}
           </TooltipContent>
         </Tooltip>
