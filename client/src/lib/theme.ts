@@ -2,7 +2,7 @@ import { useEffect } from "react"
 
 import { type Theme, usePreferences } from "@/stores/preferences"
 
-/** Key also read by the inline script in index.html before first paint. */
+/** Key also read by `public/boot.js` before first paint. */
 export const THEME_STORAGE_KEY = "docchat.theme"
 
 const darkQuery = () => window.matchMedia("(prefers-color-scheme: dark)")

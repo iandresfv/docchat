@@ -1,0 +1,58 @@
+import { describe, expect, it } from "vitest"
+
+import { LOCALES, resolveLocale } from "@/i18n/locales"
+import { plural } from "@/i18n/plural"
+import { usePreferences } from "@/stores/preferences"
+
+describe("resolveLocale", () => {
+  it("follows the first offered language of the browser", () => {
+    expect(resolveLocale("system", ["pt-BR", "es", "en"], LOCALES)).toBe("es")
+    expect(resolveLocale("system", ["es-CL"], LOCALES)).toBe("es")
+    expect(resolveLocale("system", ["EN-us", "es"], LOCALES)).toBe("en")
+  })
+
+  it("falls back to English", () => {
+    expect(resolveLocale("system", ["fr", "de"], LOCALES)).toBe("en")
+    expect(resolveLocale("system", [], LOCALES)).toBe("en")
+  })
+
+  it("keeps a chosen language over the browser's", () => {
+    expect(resolveLocale("es", ["en-US"], LOCALES)).toBe("es")
+    expect(resolveLocale("en", ["es"], LOCALES)).toBe("en")
+  })
+
+  it("resolves only to the languages offered", () => {
+    expect(resolveLocale("es", ["es"], ["en"])).toBe("en")
+    expect(resolveLocale("system", ["es"], ["en"])).toBe("en")
+  })
+})
+
+describe("plural", () => {
+  const pages = (n: number) => ({ one: "1 página", other: `${n} páginas` })
+
+  it("picks the locale's form", () => {
+    expect(plural("es", 1, pages(1))).toBe("1 página")
+    expect(plural("es", 0, pages(0))).toBe("0 páginas")
+    expect(plural("en", 2, { one: "1 page", other: "2 pages" })).toBe("2 pages")
+  })
+
+  it("falls back to `other` when Spanish asks for `many`", () => {
+    expect(plural("es", 1_000_000, pages(1_000_000))).toBe("1000000 páginas")
+    expect(plural("es", 1_000_000, { ...pages(1), many: "many" })).toBe("many")
+  })
+})
+
+describe("the language preference", () => {
+  it("starts as system and is filled in for preferences saved before it", async () => {
+    expect(usePreferences.getState().language).toBe("system")
+    localStorage.setItem(
+      "docchat.preferences",
+      JSON.stringify({ state: { theme: "dark" }, version: 1 })
+    )
+    await usePreferences.persist.rehydrate()
+    expect(usePreferences.getState()).toMatchObject({
+      theme: "dark",
+      language: "system",
+    })
+  })
+})

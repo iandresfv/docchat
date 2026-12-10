@@ -5,6 +5,7 @@ import { RouterProvider } from "react-router/dom"
 
 import { Toaster } from "@/components/ui/sonner"
 import { TooltipProvider } from "@/components/ui/tooltip"
+import { useLanguageSync } from "@/i18n/use-t"
 import { createQueryClient } from "@/lib/query-client"
 import { useThemeSync } from "@/lib/theme"
 import { routes } from "@/routes"
@@ -15,6 +16,7 @@ export function App() {
   // which must wait until the mock API (if any) is installed.
   const [router] = useState(() => createBrowserRouter(routes))
   useThemeSync()
+  useLanguageSync()
 
   return (
     <QueryClientProvider client={queryClient}>
