@@ -1,6 +1,8 @@
 import { FileText } from "lucide-react"
+import type { ReactNode } from "react"
 import { Link, Outlet } from "react-router"
 
+import { links } from "@/lib/links"
 import { strings } from "@/lib/strings"
 
 export function AuthLayout() {
@@ -22,6 +24,24 @@ export function AuthLayout() {
             <span className="font-mono">docchat-demo</span>
           </p>
         )}
+        <div className="space-y-1 pt-2 text-center text-xs text-balance text-muted-foreground">
+          <p>
+            Did {strings.app.name} save you from reading 200 pages?{" "}
+            {/* An emoji stays on the line of the words it ends. */}
+            <span className="whitespace-nowrap">
+              <ExternalLink href={links.kofi}>Buy me a coffee</ExternalLink>{" "}
+              <span aria-hidden>☕</span>
+            </span>
+          </p>
+          <p>
+            Did the code impress you? It&apos;s all{" "}
+            <ExternalLink href={links.source}>on GitHub</ExternalLink>, and{" "}
+            <ExternalLink href={links.sponsors}>sponsors</ExternalLink> keep it{" "}
+            <span className="whitespace-nowrap">
+              alive <span aria-hidden>🌚</span>
+            </span>
+          </p>
+        </div>
         <p className="text-center text-xs text-muted-foreground">
           <Link to="/privacy" className="underline-offset-4 hover:underline">
             Privacy
@@ -29,5 +49,24 @@ export function AuthLayout() {
         </p>
       </div>
     </main>
+  )
+}
+
+function ExternalLink({
+  href,
+  children,
+}: {
+  href: string
+  children: ReactNode
+}) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="whitespace-nowrap underline underline-offset-4 hover:text-foreground"
+    >
+      {children}
+    </a>
   )
 }

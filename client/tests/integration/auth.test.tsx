@@ -138,6 +138,24 @@ describe("auth", () => {
     expect(screen.queryByRole("link", { name: "Sign up" })).toBeNull()
   })
 
+  it("says why signing in is needed and how to support the project", async () => {
+    offer({ password: false, oauth: ["google", "github"] })
+    renderRoutes(routes, "/signin")
+
+    expect(
+      await screen.findByText(/every answer is paid out of my own pocket/)
+    ).toBeInTheDocument()
+    for (const [name, href] of [
+      ["Buy me a coffee", "https://ko-fi.com/nachovalladares"],
+      ["on GitHub", "https://github.com/iandresfv/docchat"],
+      ["sponsors", "https://github.com/sponsors/iandresfv"],
+    ] as const) {
+      const link = screen.getByRole("link", { name })
+      expect(link).toHaveAttribute("href", href)
+      expect(link).toHaveAttribute("target", "_blank")
+    }
+  })
+
   it.each([
     ["cancelled", "Sign-in was cancelled."],
     [

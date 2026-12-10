@@ -13,7 +13,11 @@ describe("privacy", () => {
     const user = userEvent.setup()
     const { router } = renderRoutes(routes, "/signin")
 
-    await user.click(await screen.findByRole("link", { name: "Privacy" }))
+    // The page footer's link; the sign-in card's explanation has another.
+    const footer = (await screen.findAllByRole("link", { name: "Privacy" })).at(
+      -1
+    )
+    await user.click(footer!)
 
     expect(
       await screen.findByRole("heading", { level: 1, name: "Privacy" })

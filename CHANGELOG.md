@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 - A "Support DocChat" menu above the account menu in the sidebar links to Ko-fi and GitHub Sponsors, and `.github/FUNDING.yml` adds both to the repository's Sponsor button.
+- The sign-in page says why an account is needed (the daily limits that keep the AI budget from being drained) and what the data is used for, links the source code, Ko-fi and GitHub Sponsors, and the README links the public instance.
 
 ## [1.1.0] - 2026-12-09
 
