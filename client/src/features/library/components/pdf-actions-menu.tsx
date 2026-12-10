@@ -9,6 +9,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { useT } from "@/i18n/use-t"
 
 export function PdfActionsMenu({
   pdf,
@@ -19,6 +20,7 @@ export function PdfActionsMenu({
   onDelete: (pdf: Pdf) => void
   onRetry: (pdf: Pdf) => void
 }) {
+  const t = useT().library
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -26,7 +28,7 @@ export function PdfActionsMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={`Actions for ${pdf.name}`}
+            aria-label={t.actionsFor(pdf.name)}
           />
         }
       >
@@ -37,14 +39,14 @@ export function PdfActionsMenu({
           <>
             <DropdownMenuItem onClick={() => onRetry(pdf)}>
               <RefreshCw />
-              Retry ingestion
+              {t.retryIngestion}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
           </>
         )}
         <DropdownMenuItem variant="destructive" onClick={() => onDelete(pdf)}>
           <Trash2 />
-          Delete
+          {t.delete}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group"
-import { strings } from "@/lib/strings"
+import { useT } from "@/i18n/use-t"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
 import { type LibraryView, usePreferences } from "@/stores/preferences"
 
@@ -27,7 +27,8 @@ import { PdfTable } from "./pdf-table"
 import { UploadDialog } from "./upload-dialog"
 
 export function LibraryPage() {
-  useBreadcrumbs([{ label: strings.nav.library }])
+  const t = useT()
+  useBreadcrumbs([{ label: t.nav.library }])
   const { data, isPending, isError, refetch, isRefetching } = usePdfs()
   const view = usePreferences((s) => s.libraryView)
   const setView = usePreferences((s) => s.setLibraryView)
@@ -45,10 +46,10 @@ export function LibraryPage() {
   return (
     <div className="flex flex-col gap-6 p-4 md:p-6">
       <PageHeader
-        title={strings.nav.library}
+        title={t.nav.library}
         badge={
           data && (
-            <Badge variant="muted" aria-label={`${data.total} documents`}>
+            <Badge variant="muted" aria-label={t.library.documents(data.total)}>
               {data.total}
             </Badge>
           )
@@ -64,18 +65,18 @@ export function LibraryPage() {
                 const next = value[0] as LibraryView | undefined
                 if (next) setView(next)
               }}
-              aria-label="View"
+              aria-label={t.library.view}
             >
-              <ToggleGroupItem value="grid" aria-label="Grid view">
+              <ToggleGroupItem value="grid" aria-label={t.library.gridView}>
                 <LayoutGrid />
               </ToggleGroupItem>
-              <ToggleGroupItem value="table" aria-label="Table view">
+              <ToggleGroupItem value="table" aria-label={t.library.tableView}>
                 <List />
               </ToggleGroupItem>
             </ToggleGroup>
             <Button onClick={() => openUpload()}>
               <Upload data-icon="inline-start" />
-              Upload PDF
+              {t.library.upload}
             </Button>
           </>
         }
@@ -89,7 +90,7 @@ export function LibraryPage() {
         </div>
       ) : isError ? (
         <Alert variant="destructive">
-          <AlertTitle>Couldn't load your documents.</AlertTitle>
+          <AlertTitle>{t.library.loadFailed}</AlertTitle>
           <AlertAction>
             <Button
               size="sm"
@@ -98,7 +99,7 @@ export function LibraryPage() {
               onClick={() => void refetch()}
             >
               <RefreshCw data-icon="inline-start" />
-              Retry
+              {t.common.retry}
             </Button>
           </AlertAction>
         </Alert>
@@ -108,15 +109,13 @@ export function LibraryPage() {
             <EmptyMedia variant="icon">
               <FileText />
             </EmptyMedia>
-            <EmptyTitle>No documents yet</EmptyTitle>
-            <EmptyDescription>
-              Upload a PDF to start asking questions about it.
-            </EmptyDescription>
+            <EmptyTitle>{t.library.emptyTitle}</EmptyTitle>
+            <EmptyDescription>{t.library.emptyDescription}</EmptyDescription>
           </EmptyHeader>
           <EmptyContent>
             <Button onClick={() => openUpload()}>
               <Upload data-icon="inline-start" />
-              Upload PDF
+              {t.library.upload}
             </Button>
           </EmptyContent>
         </Empty>
@@ -148,6 +147,7 @@ export function LibraryPage() {
 
 /** Announces "<name> is ready" once per PDF that finishes ingesting. */
 function ReadyAnnouncer({ pdfs }: { pdfs: Pdf[] }) {
+  const { isReady } = useT().library
   const region = useRef<HTMLDivElement>(null)
   const previous = useRef(new Map<string, Pdf["status"]>())
 
@@ -158,11 +158,9 @@ function ReadyAnnouncer({ pdfs }: { pdfs: Pdf[] }) {
     })
     previous.current = new Map(pdfs.map((p) => [p.id, p.status]))
     if (ready.length > 0 && region.current) {
-      region.current.textContent = ready
-        .map((p) => `${p.name} is ready`)
-        .join(". ")
+      region.current.textContent = ready.map((p) => isReady(p.name)).join(". ")
     }
-  }, [pdfs])
+  }, [pdfs, isReady])
 
   return (
     <div ref={region} role="status" aria-live="polite" className="sr-only" />

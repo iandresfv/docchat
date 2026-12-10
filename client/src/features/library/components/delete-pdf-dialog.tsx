@@ -10,7 +10,7 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Spinner } from "@/components/ui/spinner"
-import { pluralize } from "@/lib/format"
+import { useT } from "@/i18n/use-t"
 
 import { useDeletePdf } from "../queries"
 
@@ -22,10 +22,7 @@ export function DeletePdfDialog({
   onClose: () => void
 }) {
   const remove = useDeletePdf()
-  const conversations =
-    pdf?.conversation_count === undefined
-      ? "its conversations"
-      : `its ${pluralize(pdf.conversation_count, "conversation")}`
+  const t = useT()
 
   return (
     <AlertDialog
@@ -36,14 +33,17 @@ export function DeletePdfDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete document?</AlertDialogTitle>
+          <AlertDialogTitle>{t.library.deleteTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            Delete “{pdf?.name}” and {conversations}? This cannot be undone.
+            {t.library.deleteDescription(
+              pdf?.name ?? "",
+              pdf?.conversation_count
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
           <AlertDialogCancel disabled={remove.isPending}>
-            Cancel
+            {t.common.cancel}
           </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
@@ -54,7 +54,7 @@ export function DeletePdfDialog({
             }}
           >
             {remove.isPending && <Spinner />}
-            Delete
+            {t.library.delete}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

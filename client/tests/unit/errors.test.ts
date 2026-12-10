@@ -7,6 +7,7 @@ import {
   type Problem,
   toApiError,
 } from "@/api/errors"
+import { ingestionFailure } from "@/features/library/limits"
 
 describe("toApiError", () => {
   it("maps problem+json to an ApiError with slug and field errors", async () => {
@@ -176,5 +177,33 @@ describe("describeError", () => {
     expect(describeError(ApiError.aborted(), "en")).toEqual({
       title: "Request cancelled",
     })
+  })
+})
+
+describe("ingestionFailure", () => {
+  const failed = {
+    error: "The PDF has 312 pages; the limit is 200.",
+    error_code: "too-many-pages" as const,
+    error_params: { pages: 312, limit: 200 },
+  }
+
+  it("words a failed PDF from its code, with the numbers", () => {
+    expect(ingestionFailure(failed, "es")).toBe(
+      "El PDF tiene 312 páginas; el límite es 200."
+    )
+    expect(ingestionFailure(failed, "en")).toBe(
+      "The PDF has 312 pages; the limit is 200."
+    )
+  })
+
+  it("keeps the stored English only for English", () => {
+    const old = {
+      error: "Something odd.",
+      error_code: null,
+      error_params: null,
+    }
+    expect(ingestionFailure(old, "en")).toBe("Something odd.")
+    expect(ingestionFailure(old, "es")).toBe("Este PDF no se pudo indexar.")
+    expect(ingestionFailure({ ...old, error: null }, "es")).toBeNull()
   })
 })
