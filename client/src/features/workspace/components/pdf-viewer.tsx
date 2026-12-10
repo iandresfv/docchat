@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/empty"
 import { Input } from "@/components/ui/input"
 import { Skeleton } from "@/components/ui/skeleton"
+import { useT } from "@/i18n/use-t"
 
 import { useViewer } from "../store"
 
@@ -41,17 +42,19 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
   const page = useViewer((s) => s.page)
   const citeToken = useViewer((s) => s.citeToken)
   const setPage = useViewer((s) => s.setPage)
+  const t = useT()
+  const v = t.workspace.viewer
   const total = pdf?.page_count ?? null
   const clamp = (n: number) => Math.min(Math.max(1, n), total ?? n)
 
   return (
     <div className="flex h-full min-h-0 flex-col bg-muted/40">
       <div className="flex h-12 shrink-0 items-center gap-2 border-b bg-background px-3">
-        <ButtonGroup aria-label="Page navigation">
+        <ButtonGroup aria-label={v.pageNavigation}>
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Previous page"
+            aria-label={v.previousPage}
             disabled={!pdf || page <= 1}
             onClick={() => setPage(clamp(page - 1))}
           >
@@ -60,7 +63,7 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
           <Button
             variant="outline"
             size="icon-sm"
-            aria-label="Next page"
+            aria-label={v.nextPage}
             disabled={!pdf || (total !== null && page >= total)}
             onClick={() => setPage(clamp(page + 1))}
           >
@@ -79,7 +82,7 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Open in new tab"
+              aria-label={v.openInNewTab}
               render={
                 <a
                   href={`${pdf.download_url}#page=${page}`}
@@ -96,7 +99,7 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Hide document"
+              aria-label={v.hide}
               onClick={onCollapse}
             >
               <PanelRightClose />
@@ -111,15 +114,13 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
               <EmptyMedia variant="icon">
                 <FileWarning />
               </EmptyMedia>
-              <EmptyTitle>Couldn't load the document</EmptyTitle>
-              <EmptyDescription>
-                The download link may have expired.
-              </EmptyDescription>
+              <EmptyTitle>{v.loadFailed}</EmptyTitle>
+              <EmptyDescription>{v.expired}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button variant="outline" size="sm" onClick={onRetry}>
                 <RefreshCw data-icon="inline-start" />
-                Retry
+                {t.common.retry}
               </Button>
             </EmptyContent>
           </Empty>
@@ -129,7 +130,7 @@ export function PdfViewer({ pdf, loading, error, onRetry, onCollapse }: Props) {
           <Frame
             key={`${pdf.download_url}|${page}|${citeToken}`}
             src={`${pdf.download_url}#page=${page}`}
-            title={`PDF: ${pdf.name}`}
+            title={v.frameTitle(pdf.name)}
           />
         )}
       </div>
@@ -164,6 +165,7 @@ function PageInput({
   onCommit: (page: number) => void
 }) {
   const [draft, setDraft] = useState(String(page))
+  const t = useT()
   const commit = () => {
     const n = Number.parseInt(draft, 10)
     if (Number.isFinite(n)) onCommit(n)
@@ -175,7 +177,7 @@ function PageInput({
         value={draft}
         disabled={disabled}
         inputMode="numeric"
-        aria-label="Page"
+        aria-label={t.workspace.viewer.page}
         className="h-7 w-12 text-center tabular-nums"
         onChange={(e) => setDraft(e.target.value.replace(/\D/g, ""))}
         onBlur={commit}

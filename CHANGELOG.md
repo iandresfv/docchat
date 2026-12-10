@@ -15,6 +15,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - The sign-in and sign-up pages, their form checks and the account menu read their text from the dictionaries; a failed sign-in is worded from the error's code.
 - The settings page reads its text from the dictionaries; the theme choices are labelled "System", "Light" and "Dark" for screen readers too.
 - The library reads its text from the dictionaries, and a failed PDF says why from its `error_code`.
+- The workspace (conversation list, dialogs and PDF viewer) reads its text from the dictionaries, and the default conversation title follows the language in use.
 
 ## [1.2.0] - 2026-12-10
 

@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 
+import { conversationTitle } from "@/features/workspace/title"
 import { LOCALES, resolveLocale } from "@/i18n/locales"
+import { messages } from "@/i18n/messages"
 import { plural } from "@/i18n/plural"
 import { usePreferences } from "@/stores/preferences"
 
@@ -54,5 +56,27 @@ describe("the language preference", () => {
       theme: "dark",
       language: "system",
     })
+  })
+})
+
+describe("conversationTitle", () => {
+  it("shows the API's default title in the language in use", () => {
+    expect(conversationTitle("Conversation 3", "es")).toBe("Conversación 3")
+    expect(conversationTitle("Conversation 3", "en")).toBe("Conversation 3")
+  })
+
+  it("keeps any other title as written", () => {
+    expect(conversationTitle("Conversation 3 notes", "es")).toBe(
+      "Conversation 3 notes"
+    )
+    expect(conversationTitle("Budget review", "es")).toBe("Budget review")
+  })
+})
+
+describe("plural forms in the dictionaries", () => {
+  it("picks the singular for one", () => {
+    expect(messages.es.library.pages(1)).toBe("1 página")
+    expect(messages.es.workspace.messages(0)).toBe("0 mensajes")
+    expect(messages.en.library.conversations(1)).toBe("1 conversation")
   })
 })

@@ -1,6 +1,7 @@
 import { History, PanelRightOpen } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
+import { useT } from "@/i18n/use-t"
 
 /** Buttons the layout exposes in the chat header at narrower breakpoints. */
 export interface WorkspaceControls {
@@ -9,12 +10,13 @@ export interface WorkspaceControls {
 }
 
 export function HistoryButton({ onClick }: { onClick?: () => void }) {
+  const t = useT()
   if (!onClick) return null
   return (
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Show conversations"
+      aria-label={t.workspace.showConversations}
       onClick={onClick}
     >
       <History />
@@ -23,12 +25,13 @@ export function HistoryButton({ onClick }: { onClick?: () => void }) {
 }
 
 export function DocumentButton({ onClick }: { onClick?: () => void }) {
+  const t = useT()
   if (!onClick) return null
   return (
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label="Show document"
+      aria-label={t.workspace.showDocument}
       onClick={onClick}
     >
       <PanelRightOpen />

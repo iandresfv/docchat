@@ -11,6 +11,7 @@ import {
   armDescription,
   useComponentCatalog,
 } from "@/features/experiments/queries"
+import { useT } from "@/i18n/use-t"
 
 const axes: Axis[] = ["llm", "retriever", "memory"]
 
@@ -23,6 +24,7 @@ export function ComponentBadges({
   pinned?: boolean
 }) {
   const { data: catalog } = useComponentCatalog()
+  const t = useT().workspace
   return (
     <div className="flex flex-wrap items-center gap-1">
       {axes.map((axis) => (
@@ -38,17 +40,14 @@ export function ComponentBadges({
             {components[axis]}
           </TooltipTrigger>
           <TooltipContent>
-            <span className="capitalize">{axis}</span>:{" "}
+            {t.axes[axis]}:{" "}
             {armDescription(catalog, axis, components[axis]) ??
               components[axis]}
           </TooltipContent>
         </Tooltip>
       ))}
       {pinned && (
-        <Pin
-          className="size-3 text-muted-foreground"
-          aria-label="Pinned combination"
-        />
+        <Pin className="size-3 text-muted-foreground" aria-label={t.pinned} />
       )}
     </div>
   )

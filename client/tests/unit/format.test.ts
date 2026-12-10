@@ -8,7 +8,6 @@ import {
   formatRelative,
   formatRelativeShort,
   formatTokens,
-  pluralize,
 } from "@/lib/format"
 
 const now = Date.parse("2026-10-11T12:00:00Z")
@@ -72,10 +71,5 @@ describe("format", () => {
     expect(formatDateTime("2026-12-09T15:00:00Z", "en")).toMatch(
       /^Dec 9, 2026, /
     )
-  })
-
-  it("pluralizes", () => {
-    expect(pluralize(1, "page")).toBe("1 page")
-    expect(pluralize(3, "conversation")).toBe("3 conversations")
   })
 })

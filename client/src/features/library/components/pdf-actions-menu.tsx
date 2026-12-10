@@ -20,7 +20,7 @@ export function PdfActionsMenu({
   onDelete: (pdf: Pdf) => void
   onRetry: (pdf: Pdf) => void
 }) {
-  const t = useT().library
+  const t = useT()
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
@@ -28,7 +28,7 @@ export function PdfActionsMenu({
           <Button
             variant="ghost"
             size="icon-sm"
-            aria-label={t.actionsFor(pdf.name)}
+            aria-label={t.common.actionsFor(pdf.name)}
           />
         }
       >
@@ -39,14 +39,14 @@ export function PdfActionsMenu({
           <>
             <DropdownMenuItem onClick={() => onRetry(pdf)}>
               <RefreshCw />
-              {t.retryIngestion}
+              {t.library.retryIngestion}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
           </>
         )}
         <DropdownMenuItem variant="destructive" onClick={() => onDelete(pdf)}>
           <Trash2 />
-          {t.delete}
+          {t.common.delete}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

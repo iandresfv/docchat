@@ -267,9 +267,7 @@ export const en = {
     created: (when: string) => `created ${when}`,
     /** A failed PDF whose reason came without a code, in a language other than the API's. */
     failedGeneric: "This PDF could not be indexed.",
-    actionsFor: (name: string) => `Actions for ${name}`,
     retryIngestion: "Retry ingestion",
-    delete: "Delete",
     deleteTitle: "Delete document?",
     deleteDescription: (name: string, conversations?: number) =>
       `Delete “${name}” and its ${
@@ -297,9 +295,62 @@ export const en = {
       submit: "Upload",
     },
   },
+  workspace: {
+    /** The API's default title, "Conversation N", shown in the language in use. */
+    defaultTitle: (n: number) => `Conversation ${n}`,
+    newConversation: "New conversation",
+    emptyTitle: "No conversations yet",
+    emptyDescription: "Start one to ask about this PDF.",
+    start: "Start a conversation",
+    conversations: "Conversations",
+    messages: (n: number) =>
+      `${n} ${plural("en", n, { one: "message", other: "messages" })}`,
+    titleLabel: "Conversation title",
+    rename: "Rename",
+    pin: "Pin to a combination…",
+    renamed: "Renamed",
+    deleted: "Deleted",
+    deleteTitle: "Delete conversation?",
+    deleteDescription: (title: string) =>
+      `“${title}” and its messages will be deleted. This cannot be undone.`,
+    pinTitle: "New pinned conversation",
+    pinDescription:
+      "Pinned conversations use exactly this combination and are excluded from the experiment summary by default.",
+    axes: { llm: "LLM", retriever: "Retriever", memory: "Memory" },
+    choose: {
+      llm: "Choose llm",
+      retriever: "Choose retriever",
+      memory: "Choose memory",
+    },
+    create: "Create",
+    pinned: "Pinned combination",
+    showConversations: "Show conversations",
+    showDocument: "Show document",
+    notFound: "Document not found",
+    notFoundDescription: "It may have been deleted.",
+    backToLibrary: "Back to Library",
+    skipToComposer: "Skip to composer",
+    chat: "Chat",
+    document: "Document",
+    history: "History",
+    panel: (title: string) => `${title} panel`,
+    viewer: {
+      pageNavigation: "Page navigation",
+      previousPage: "Previous page",
+      nextPage: "Next page",
+      page: "Page",
+      openInNewTab: "Open in new tab",
+      hide: "Hide document",
+      loadFailed: "Couldn't load the document",
+      expired: "The download link may have expired.",
+      frameTitle: (name: string) => `PDF: ${name}`,
+    },
+  },
   common: {
     retry: "Retry",
     cancel: "Cancel",
+    delete: "Delete",
+    actionsFor: (name: string) => `Actions for ${name}`,
   },
   shell: {
     primaryNav: "Primary",
