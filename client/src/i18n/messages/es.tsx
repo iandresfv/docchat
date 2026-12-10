@@ -1,4 +1,72 @@
+import type { TitledSlug } from "@/api/errors"
+import type { ErrorCode, ErrorParams } from "@/api/types"
+
+import { count, megabytes, param, wait } from "../numbers"
 import type { Messages } from "./en"
+
+type Worded = Record<ErrorCode, (params: ErrorParams) => string>
+
+const code: Worded = {
+  "invalid-credentials": () => "El correo o la contraseña no son correctos.",
+  "email-taken": () => "Ese correo ya está registrado.",
+  "too-many-attempts": (p) =>
+    `Demasiados intentos: vuelve a intentarlo en ${wait(param(p, "retryAfter"))}.`,
+  "too-many-messages": (p) =>
+    `Demasiadas preguntas seguidas: vuelve a intentarlo en ${wait(param(p, "retryAfter"))}.`,
+  "too-many-uploads": (p) =>
+    `Demasiadas subidas: vuelve a intentarlo en ${wait(param(p, "retryAfter"))}.`,
+  "too-many-requests": (p) =>
+    `Demasiadas solicitudes: vuelve a intentarlo en ${wait(param(p, "retryAfter"))}.`,
+  "conversation-full": (p) =>
+    `Esta conversación llegó a su límite de ${param(p, "limit")} mensajes: empieza una nueva.`,
+  "daily-tokens-spent": (p) =>
+    `Ya usaste los ${count("es", param(p, "limit"))} tokens de hoy: vuelve después de la medianoche UTC.`,
+  "monthly-budget-spent": () =>
+    "DocChat ya gastó el presupuesto mensual del modelo: las preguntas vuelven el próximo mes.",
+  "file-too-large": (p) =>
+    `El archivo pesa más de ${megabytes(param(p, "limit"))}.`,
+  "not-a-pdf": () => "El archivo no es un PDF.",
+  "too-many-pages": (p) =>
+    `El PDF tiene ${param(p, "pages")} páginas; el límite es ${param(p, "limit")}.`,
+  "pdf-unreadable": () => "El archivo no es un PDF legible.",
+  "pdf-without-text": () =>
+    "El PDF no tiene capa de texto; los documentos escaneados no son compatibles.",
+  "pdf-encrypted": () => "El PDF está protegido con contraseña.",
+  "storage-full": (p) =>
+    `Tus documentos ocupan ${megabytes(param(p, "used"))} de tus ${megabytes(param(p, "limit"))}: borra algunos para subir este.`,
+  "daily-pages-spent": (p) =>
+    `Hoy subiste ${count("es", param(p, "used"))} de tus ${count("es", param(p, "limit"))} páginas diarias: este PDF pasaría el límite. Vuelve después de la medianoche UTC.`,
+  "deployment-pages-spent": () =>
+    "DocChat ya indexó todas las páginas que puede por hoy: las subidas vuelven después de la medianoche UTC.",
+  "uploads-paused": () =>
+    "Las subidas están en pausa por un momento: vuelve a intentarlo en unos minutos.",
+  "model-unavailable": () =>
+    "El modelo o la búsqueda no están disponibles ahora: vuelve a intentarlo en un rato.",
+  "answer-in-progress": () =>
+    "Todavía se está respondiendo otra pregunta de esta conversación: espera a que termine.",
+  "pdf-not-ready": (p) =>
+    p.status === "failed"
+      ? "No se pudo indexar el PDF: vuelve a subirlo."
+      : "El PDF todavía se está indexando: espera a que esté listo.",
+  "link-invalid": () => "El enlace no es válido.",
+  "link-expired": () => "El enlace expiró: pide uno nuevo.",
+  "ingestion-failed": () =>
+    "Este PDF no se pudo indexar por un problema de nuestro lado, no del archivo. Bórralo y vuelve a subirlo en unos minutos: este intento no se descontó de tus páginas diarias.",
+}
+
+const titles: Record<TitledSlug, string> = {
+  "validation-error": "Revisa lo que ingresaste",
+  unauthorized: "Tu sesión se cerró",
+  forbidden: "No permitido",
+  "not-found": "No encontrado",
+  conflict: "No es posible por ahora",
+  "pdf-not-ready": "El documento todavía se está indexando",
+  "payload-too-large": "El archivo es demasiado grande",
+  "unsupported-media-type": "Solo se aceptan archivos PDF",
+  "rate-limited": "Demasiadas solicitudes",
+  "budget-exceeded": "Llegaste al límite",
+  "upstream-unavailable": "No disponible por ahora",
+}
 
 /** The client's Spanish text: neutral Latin American Spanish, addressed as "tú". */
 export const es: Messages = {
@@ -32,6 +100,26 @@ export const es: Messages = {
     system: "Sistema",
     light: "Claro",
     dark: "Oscuro",
+  },
+  errors: {
+    code,
+    titles,
+    somethingWentWrong: "Algo salió mal",
+    unavailable: "No disponible por ahora",
+    onOurSide:
+      "El problema es de nuestro lado. Vuelve a intentarlo y, si sigue pasando, menciona el ID de la solicitud.",
+    restarting:
+      "El servicio está ocupado o reiniciándose. Vuelve a intentarlo en un minuto.",
+    network: {
+      title: "No se puede conectar con el servidor",
+      detail: "Revisa tu conexión y vuelve a intentarlo.",
+    },
+    aborted: "Solicitud cancelada",
+  },
+  upload: {
+    tooLarge: "El archivo pesa más de 20 MB",
+    notPdf: "Solo se aceptan archivos PDF",
+    limited: "Llegaste al límite de subidas, vuelve a intentarlo más tarde",
   },
   time: {
     justNow: "hace un momento",

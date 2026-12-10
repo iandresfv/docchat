@@ -2,6 +2,7 @@ import { MutationCache, QueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import { describeError, isApiError } from "@/api/errors"
+import { currentLocale } from "@/i18n/use-t"
 
 declare module "@tanstack/react-query" {
   interface Register {
@@ -34,7 +35,7 @@ export function createQueryClient() {
     mutationCache: new MutationCache({
       onError: (error, _vars, _ctx, mutation) => {
         if (mutation.meta?.silent) return
-        const text = describeError(error)
+        const text = describeError(error, currentLocale())
         toast.error(text.title, { description: text.detail })
       },
     }),

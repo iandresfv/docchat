@@ -287,6 +287,7 @@ function AccountSection() {
 function DeleteAccountRow() {
   const [open, setOpen] = useState(false)
   const remove = useMutation({ mutationFn: deleteAccount })
+  const locale = useLocale()
 
   return (
     <div className="flex flex-col gap-3 border-t pt-5 md:flex-row md:items-center md:justify-between md:gap-6">
@@ -324,8 +325,8 @@ function DeleteAccountRow() {
           </AlertDialogHeader>
           {remove.isError && (
             <p role="alert" className="text-sm text-destructive">
-              {describeError(remove.error).detail ??
-                describeError(remove.error).title}
+              {describeError(remove.error, locale).detail ??
+                describeError(remove.error, locale).title}
             </p>
           )}
           <AlertDialogFooter>

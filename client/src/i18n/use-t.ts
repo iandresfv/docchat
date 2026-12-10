@@ -8,6 +8,11 @@ import { type Messages, messages } from "./messages"
 /** Key also read by `public/boot.js`, which sets `<html lang>` before first paint. */
 export const LANGUAGE_STORAGE_KEY = "docchat.lang"
 
+/** The locale in use, read once: for code that runs outside a render, such as a toast. */
+export function currentLocale(): Locale {
+  return resolveLocale(usePreferences.getState().language, navigator.languages)
+}
+
 /** The locale in use. Re-renders the caller when the preference changes. */
 export function useLocale(): Locale {
   const language = usePreferences((s) => s.language)

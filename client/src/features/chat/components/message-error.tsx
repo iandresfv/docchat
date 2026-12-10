@@ -8,6 +8,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
+import { useLocale } from "@/i18n/use-t"
 
 export function MessageError({
   error,
@@ -20,7 +21,7 @@ export function MessageError({
 }) {
   const throttled =
     error.slug === "rate-limited" || error.slug === "budget-exceeded"
-  const text = describeError(error)
+  const text = describeError(error, useLocale())
   return (
     <Alert variant="destructive">
       <CircleAlert />

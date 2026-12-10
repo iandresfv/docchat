@@ -52,7 +52,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
     if (!next) return
     reset()
     setFile(next)
-    setLocalError(validatePdfFile(next))
+    setLocalError(validatePdfFile(next, locale))
   }
 
   const clear = () => {
@@ -77,7 +77,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
   }
 
   const serverError =
-    state.phase === "error" ? uploadErrorMessage(state.error) : null
+    state.phase === "error" ? uploadErrorMessage(state.error, locale) : null
   const error = localError ?? serverError
   const busy = state.phase === "uploading"
 

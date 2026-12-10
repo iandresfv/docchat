@@ -4,6 +4,7 @@ import {
   ApiError,
   describeError,
   parseRetryAfter,
+  type Problem,
   toApiError,
 } from "@/api/errors"
 
@@ -65,19 +66,26 @@ describe("parseRetryAfter", () => {
 })
 
 describe("describeError", () => {
-  const problem = (status: number, slug: string, detail?: string) =>
+  const problem = (
+    status: number,
+    slug: string,
+    detail?: string,
+    coded?: Pick<Problem, "code" | "params">
+  ) =>
     new ApiError({
       type: `https://github.com/iandresfv/docchat/errors/${slug}`,
       title: "Reason Phrase",
       status,
       detail,
       requestId: "req-9",
+      ...coded,
     })
 
-  it("keeps the API's own words for a 4xx, under a title in words", () => {
+  it("keeps the API's own words for a 4xx without a code, under a title in words", () => {
     expect(
       describeError(
-        problem(429, "budget-exceeded", "Come back after midnight UTC.")
+        problem(429, "budget-exceeded", "Come back after midnight UTC."),
+        "en"
       )
     ).toEqual({
       title: "Limit reached",
@@ -86,7 +94,7 @@ describe("describeError", () => {
   })
 
   it("never shows a 5xx's detail, and gives the request ID instead", () => {
-    const text = describeError(problem(500, "internal", "KeyError: 'x'"))
+    const text = describeError(problem(500, "internal", "KeyError: 'x'"), "en")
     expect(text.title).toBe("Something went wrong")
     expect(text.detail).toMatch(/on our side/)
     expect(text.requestId).toBe("req-9")
@@ -97,7 +105,7 @@ describe("describeError", () => {
       status: 502,
       statusText: "Bad Gateway",
     })
-    const text = describeError(await toApiError(res))
+    const text = describeError(await toApiError(res), "en")
     expect(text.title).toBe("Temporarily unavailable")
     expect(text.detail).toMatch(/Try again in a minute/)
     expect(text.requestId).toBeUndefined()
@@ -105,7 +113,10 @@ describe("describeError", () => {
 
   it("keeps the API's sentence for an unavailable model or search", () => {
     expect(
-      describeError(problem(503, "upstream-unavailable", "Try again shortly."))
+      describeError(
+        problem(503, "upstream-unavailable", "Try again shortly."),
+        "en"
+      )
     ).toEqual({
       title: "Temporarily unavailable",
       detail: "Try again shortly.",
@@ -113,8 +124,57 @@ describe("describeError", () => {
   })
 
   it("has a title for anything that is not an ApiError", () => {
-    expect(describeError(new TypeError("x is undefined"))).toEqual({
+    expect(describeError(new TypeError("x is undefined"), "en")).toEqual({
       title: "Something went wrong",
+    })
+  })
+
+  it("words a problem from its code and numbers, in either language", () => {
+    const tooLong = problem(422, "validation-error", "The PDF has 250…", {
+      code: "too-many-pages",
+      params: { pages: 250, limit: 200 },
+    })
+    expect(describeError(tooLong, "en")).toEqual({
+      title: "Check what you entered",
+      detail: "The PDF has 250 pages; the limit is 200.",
+    })
+    expect(describeError(tooLong, "es")).toEqual({
+      title: "Revisa lo que ingresaste",
+      detail: "El PDF tiene 250 páginas; el límite es 200.",
+    })
+    const quota = problem(429, "budget-exceeded", "You have uploaded…", {
+      code: "daily-pages-spent",
+      params: { used: 1000, limit: 1000 },
+    })
+    expect(describeError(quota, "es").detail).toMatch(
+      /^Hoy subiste 1\.000 de tus 1\.000 páginas diarias/
+    )
+  })
+
+  it("never shows the API's English detail to a Spanish reader", () => {
+    expect(
+      describeError(problem(409, "conflict", "Some English sentence."), "es")
+    ).toEqual({ title: "No es posible por ahora", detail: undefined })
+    expect(
+      describeError(problem(503, "upstream-unavailable", "Try again."), "es")
+        .detail
+    ).toMatch(/^El servicio está ocupado/)
+  })
+
+  it("words a code it does not know as a problem without one", () => {
+    const newer = problem(409, "conflict", "From a newer API.", {
+      code: "something-new" as Problem["code"],
+    })
+    expect(describeError(newer, "en").detail).toBe("From a newer API.")
+  })
+
+  it("words network failures and cancellations by their kind", () => {
+    expect(describeError(ApiError.network(new Error("x")), "es")).toEqual({
+      title: "No se puede conectar con el servidor",
+      detail: "Revisa tu conexión y vuelve a intentarlo.",
+    })
+    expect(describeError(ApiError.aborted(), "en")).toEqual({
+      title: "Request cancelled",
     })
   })
 })
