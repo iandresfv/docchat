@@ -10,6 +10,11 @@ export const strings = {
     experiments: "Experiments",
     settings: "Settings",
   },
+  support: {
+    label: "Support DocChat",
+    kofi: "Buy me a coffee",
+    sponsors: "GitHub Sponsors",
+  },
   notFound: {
     title: "Page not found",
     description: "The page you're looking for doesn't exist or was moved.",

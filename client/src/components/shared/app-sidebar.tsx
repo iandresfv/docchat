@@ -17,6 +17,7 @@ import {
 import { strings } from "@/lib/strings"
 
 import { navItems } from "./nav-items"
+import { SupportMenu } from "./support-menu"
 
 export function AppSidebar({ footer }: { footer?: ReactNode }) {
   return (
@@ -50,7 +51,10 @@ export function AppSidebar({ footer }: { footer?: ReactNode }) {
           </SidebarGroupContent>
         </SidebarGroup>
       </SidebarContent>
-      {footer && <SidebarFooter>{footer}</SidebarFooter>}
+      <SidebarFooter>
+        <SupportMenu />
+        {footer}
+      </SidebarFooter>
       <SidebarRail />
     </Sidebar>
   )

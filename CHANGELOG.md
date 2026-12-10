@@ -3,6 +3,9 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+### Added
+- A "Support DocChat" menu above the account menu in the sidebar links to Ko-fi and GitHub Sponsors, and `.github/FUNDING.yml` adds both to the repository's Sponsor button.
+
 ## [1.1.0] - 2026-12-09
 
 The public deployment: the whole stack on one server behind a Cloudflare Tunnel, sign-in with Google and GitHub, and limits that keep a public site within budget.
