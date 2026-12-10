@@ -11,12 +11,13 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { strings } from "@/lib/strings"
+import { useT } from "@/i18n/use-t"
 
 import { NotFoundPage } from "./not-found-page"
 
 export function RouteError() {
   const error = useRouteError()
+  const t = useT()
 
   if (isRouteErrorResponse(error) && error.status === 404) {
     return <NotFoundPage />
@@ -33,20 +34,20 @@ export function RouteError() {
             <TriangleAlert />
           </EmptyMedia>
           <EmptyTitle>
-            <h1>{strings.routeError.title}</h1>
+            <h1>{t.routeError.title}</h1>
           </EmptyTitle>
           <EmptyDescription>
-            {strings.routeError.description}
+            {t.routeError.description}
             {requestId && (
               <span className="mt-2 block font-mono text-xs">
-                Request ID: {requestId}
+                {t.shell.requestId}: {requestId}
               </span>
             )}
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button onClick={() => window.location.reload()}>
-            {strings.routeError.action}
+            {t.routeError.action}
           </Button>
         </EmptyContent>
       </Empty>

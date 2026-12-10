@@ -11,26 +11,18 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useT } from "@/i18n/use-t"
 import { links } from "@/lib/links"
-import { strings } from "@/lib/strings"
 
+/** `label` names an entry of the dictionaries' `support` group. */
 const OPTIONS = [
-  {
-    href: links.kofi,
-    label: strings.support.kofi,
-    host: "Ko-fi",
-    Icon: Coffee,
-  },
-  {
-    href: links.sponsors,
-    label: strings.support.sponsors,
-    host: "GitHub",
-    Icon: Heart,
-  },
+  { href: links.kofi, label: "kofi", host: "Ko-fi", Icon: Coffee },
+  { href: links.sponsors, label: "sponsors", host: "GitHub", Icon: Heart },
 ] as const
 
 /** A quiet line above the account menu, opening the ways to donate. */
 export function SupportMenu() {
+  const t = useT().support
   return (
     <SidebarMenu>
       <SidebarMenuItem>
@@ -39,13 +31,13 @@ export function SupportMenu() {
             render={
               <SidebarMenuButton
                 size="sm"
-                tooltip={strings.support.label}
+                tooltip={t.label}
                 className="text-sidebar-foreground/70"
               />
             }
           >
             <HandHeart aria-hidden />
-            <span>{strings.support.label}</span>
+            <span>{t.label}</span>
           </DropdownMenuTrigger>
           <DropdownMenuContent side="top" align="start" className="min-w-52">
             {OPTIONS.map(({ href, label, host, Icon }) => (
@@ -54,7 +46,7 @@ export function SupportMenu() {
                 render={<a href={href} target="_blank" rel="noreferrer" />}
               >
                 <Icon />
-                {label}
+                {t[label]}
                 <span className="ml-auto text-xs text-muted-foreground">
                   {host}
                 </span>

@@ -4,10 +4,14 @@ import { cn } from "cn"
 import { ChevronRightIcon, MoreHorizontalIcon } from "lucide-react"
 import * as React from "react"
 
+import { useT } from "@/i18n/use-t"
+
+// Local change: the label below comes from the dictionaries (useT); keep it on upgrades.
 function Breadcrumb({ className, ...props }: React.ComponentProps<"nav">) {
+  const t = useT()
   return (
     <nav
-      aria-label="breadcrumb"
+      aria-label={t.ui.breadcrumb}
       data-slot="breadcrumb"
       className={cn(className)}
       {...props}
@@ -93,6 +97,7 @@ function BreadcrumbEllipsis({
   className,
   ...props
 }: React.ComponentProps<"span">) {
+  const t = useT()
   return (
     <span
       data-slot="breadcrumb-ellipsis"
@@ -105,7 +110,7 @@ function BreadcrumbEllipsis({
       {...props}
     >
       <MoreHorizontalIcon />
-      <span className="sr-only">More</span>
+      <span className="sr-only">{t.ui.more}</span>
     </span>
   )
 }

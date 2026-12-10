@@ -7,11 +7,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog"
+import { useT } from "@/i18n/use-t"
 
 import { ShortcutsTable } from "./shortcuts-table"
 
 /** `?` anywhere outside a text field opens the shortcut reference. */
 export function ShortcutsDialog() {
+  const t = useT()
   const [open, setOpen] = useState(false)
 
   useEffect(() => {
@@ -32,10 +34,8 @@ export function ShortcutsDialog() {
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Keyboard shortcuts</DialogTitle>
-          <DialogDescription>
-            Work through documents without the mouse.
-          </DialogDescription>
+          <DialogTitle>{t.shortcuts.title}</DialogTitle>
+          <DialogDescription>{t.shortcuts.description}</DialogDescription>
         </DialogHeader>
         <ShortcutsTable />
       </DialogContent>
