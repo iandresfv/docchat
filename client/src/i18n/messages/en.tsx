@@ -199,6 +199,44 @@ export const en = {
     sessionExpired: "Session expired",
     accountDeleted: "Your account was deleted",
   },
+  settings: {
+    appearance: "Appearance",
+    theme: "Theme",
+    themeHint: "System follows your operating system setting.",
+    chat: "Chat",
+    streamAnswers: "Stream answers by default",
+    streamHint:
+      "Show tokens as they arrive. You can still toggle it per conversation.",
+    showUsage: "Show token usage under answers",
+    showUsageHint: "Latency, tokens in/out and cost of each answer.",
+    usage: "Usage",
+    usageDescription: "Tokens and cost of your answers.",
+    usageFailed: "Couldn't load usage.",
+    today: "Today",
+    month: "This month",
+    tokens: "Tokens",
+    messages: "Messages",
+    cost: "Cost",
+    dailyBudget: (used: string, limit: string) =>
+      `Daily budget ${used} / ${limit} tokens`,
+    account: "Account",
+    signOutEverywhere: "Sign out everywhere",
+    deleteAccount: "Delete account",
+    deleteHint: (link: ReactNode) => (
+      <>
+        Deletes your documents, conversations and scores for good. See {link}.
+      </>
+    ),
+    deleteHintLink: "what DocChat keeps",
+    deleteTitle: "Delete your account?",
+    deleteDescription:
+      "Every document, conversation and score in it is deleted, and you are signed out everywhere. This cannot be undone.",
+    shortcutsHint: "Press ? anywhere to see these.",
+  },
+  common: {
+    retry: "Retry",
+    cancel: "Cancel",
+  },
   shell: {
     primaryNav: "Primary",
     unreachable: "Can't reach DocChat — reconnecting…",

@@ -19,7 +19,7 @@ describe("settings", () => {
   it("switches the theme", async () => {
     const user = userEvent.setup()
     renderRoutes(routes, "/settings")
-    await user.click(await screen.findByRole("radio", { name: "dark" }))
+    await user.click(await screen.findByRole("radio", { name: "Dark" }))
     expect(usePreferences.getState().theme).toBe("dark")
   })
 

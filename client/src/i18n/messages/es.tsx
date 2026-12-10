@@ -188,6 +188,46 @@ export const es: Messages = {
     sessionExpired: "Tu sesión expiró",
     accountDeleted: "Tu cuenta se eliminó",
   },
+  settings: {
+    appearance: "Apariencia",
+    theme: "Tema",
+    themeHint: "Sistema sigue la configuración de tu sistema operativo.",
+    chat: "Chat",
+    streamAnswers: "Mostrar la respuesta mientras se escribe",
+    streamHint:
+      "Muestra los tokens a medida que llegan. Igual puedes cambiarlo en cada conversación.",
+    showUsage: "Mostrar el uso de tokens bajo las respuestas",
+    showUsageHint:
+      "Latencia, tokens de entrada y de salida, y costo de cada respuesta.",
+    usage: "Consumo",
+    usageDescription: "Tokens y costo de tus respuestas.",
+    usageFailed: "No se pudo cargar el consumo.",
+    today: "Hoy",
+    month: "Este mes",
+    tokens: "Tokens",
+    messages: "Mensajes",
+    cost: "Costo",
+    dailyBudget: (used, limit) =>
+      `Presupuesto diario ${used} / ${limit} tokens`,
+    account: "Cuenta",
+    signOutEverywhere: "Cerrar sesión en todos los dispositivos",
+    deleteAccount: "Eliminar cuenta",
+    deleteHint: (link) => (
+      <>
+        Borra para siempre tus documentos, conversaciones y puntajes. Revisa{" "}
+        {link}.
+      </>
+    ),
+    deleteHintLink: "qué guarda DocChat",
+    deleteTitle: "¿Eliminar tu cuenta?",
+    deleteDescription:
+      "Se borran todos sus documentos, conversaciones y puntajes, y se cierra tu sesión en todos los dispositivos. No se puede deshacer.",
+    shortcutsHint: "Presiona ? en cualquier parte para verlos.",
+  },
+  common: {
+    retry: "Reintentar",
+    cancel: "Cancelar",
+  },
   shell: {
     primaryNav: "Principal",
     unreachable: "No se puede conectar con DocChat — reconectando…",
