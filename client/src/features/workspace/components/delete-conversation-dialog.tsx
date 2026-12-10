@@ -10,6 +10,9 @@ import {
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
 import { Spinner } from "@/components/ui/spinner"
+import { useLocale, useT } from "@/i18n/use-t"
+
+import { conversationTitle } from "../title"
 
 export function DeleteConversationDialog({
   conversation,
@@ -22,6 +25,8 @@ export function DeleteConversationDialog({
   onCancel: () => void
   onConfirm: (conversation: ConversationSummary) => void
 }) {
+  const t = useT()
+  const locale = useLocale()
   return (
     <AlertDialog
       open={conversation !== null}
@@ -31,14 +36,17 @@ export function DeleteConversationDialog({
     >
       <AlertDialogContent>
         <AlertDialogHeader>
-          <AlertDialogTitle>Delete conversation?</AlertDialogTitle>
+          <AlertDialogTitle>{t.workspace.deleteTitle}</AlertDialogTitle>
           <AlertDialogDescription>
-            “{conversation?.title}” and its messages will be deleted. This
-            cannot be undone.
+            {t.workspace.deleteDescription(
+              conversationTitle(conversation?.title ?? "", locale)
+            )}
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>
-          <AlertDialogCancel disabled={pending}>Cancel</AlertDialogCancel>
+          <AlertDialogCancel disabled={pending}>
+            {t.common.cancel}
+          </AlertDialogCancel>
           <AlertDialogAction
             variant="destructive"
             disabled={pending}
@@ -47,7 +55,7 @@ export function DeleteConversationDialog({
             }}
           >
             {pending && <Spinner />}
-            Delete
+            {t.common.delete}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

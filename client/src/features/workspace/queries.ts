@@ -10,6 +10,8 @@ import type {
   CreateConversation,
 } from "@/api/types"
 import { pdfKeys } from "@/features/library/queries"
+import { messages } from "@/i18n/messages"
+import { currentLocale } from "@/i18n/use-t"
 
 export const conversationKeys = {
   all: ["conversations"] as const,
@@ -99,7 +101,7 @@ export function useRenameConversation(pdfId: string) {
         conversationKeys.detail(conversation.id),
         (detail) => (detail ? { ...detail, title: conversation.title } : detail)
       )
-      toast.success("Renamed")
+      toast.success(messages[currentLocale()].workspace.renamed)
     },
   })
 }
@@ -115,7 +117,7 @@ export function useDeleteConversation(pdfId: string) {
       )
       queryClient.removeQueries({ queryKey: conversationKeys.detail(id) })
       void queryClient.invalidateQueries({ queryKey: pdfKeys.list() })
-      toast.success("Deleted")
+      toast.success(messages[currentLocale()].workspace.deleted)
     },
   })
 }

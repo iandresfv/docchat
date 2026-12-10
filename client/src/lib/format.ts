@@ -107,11 +107,3 @@ export function formatCost(usd: number, locale: Locale): string {
 export function formatDuration(ms: number, locale: Locale): string {
   return ms < 1000 ? `${ms} ms` : `${decimal(ms / 1000, 1, locale)} s`
 }
-
-export function pluralize(
-  n: number,
-  singular: string,
-  plural = `${singular}s`
-) {
-  return `${n} ${n === 1 ? singular : plural}`
-}

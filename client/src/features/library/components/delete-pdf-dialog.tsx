@@ -54,7 +54,7 @@ export function DeletePdfDialog({
             }}
           >
             {remove.isPending && <Spinner />}
-            {t.library.delete}
+            {t.common.delete}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

@@ -32,8 +32,8 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import { useLocale } from "@/i18n/use-t"
-import { formatRelativeShort, pluralize } from "@/lib/format"
+import { useLocale, useT } from "@/i18n/use-t"
+import { formatRelativeShort } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 import {
@@ -41,6 +41,7 @@ import {
   useDeleteConversation,
   useRenameConversation,
 } from "../queries"
+import { conversationTitle } from "../title"
 import { ComponentBadges } from "./component-badges"
 import { DeleteConversationDialog } from "./delete-conversation-dialog"
 import { PinConversationDialog } from "./pin-conversation-dialog"
@@ -63,6 +64,8 @@ export function ConversationList({
   const create = useCreateConversation(pdf.id)
   const rename = useRenameConversation(pdf.id)
   const remove = useDeleteConversation(pdf.id)
+  const t = useT().workspace
+  const locale = useLocale()
   const [renamingId, setRenamingId] = useState<string | null>(null)
   const [pinFrom, setPinFrom] = useState<ConversationSummary | null>(null)
   const [deleting, setDeleting] = useState<ConversationSummary | null>(null)
@@ -84,7 +87,7 @@ export function ConversationList({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="New conversation"
+                aria-label={t.newConversation}
                 disabled={!ready || create.isPending}
                 onClick={startNew}
               />
@@ -92,7 +95,7 @@ export function ConversationList({
           >
             <Plus />
           </TooltipTrigger>
-          <TooltipContent>New conversation</TooltipContent>
+          <TooltipContent>{t.newConversation}</TooltipContent>
         </Tooltip>
       </div>
 
@@ -109,10 +112,8 @@ export function ConversationList({
               <EmptyMedia variant="icon">
                 <MessageSquare />
               </EmptyMedia>
-              <EmptyTitle className="text-sm">No conversations yet</EmptyTitle>
-              <EmptyDescription>
-                Start one to ask about this PDF.
-              </EmptyDescription>
+              <EmptyTitle className="text-sm">{t.emptyTitle}</EmptyTitle>
+              <EmptyDescription>{t.emptyDescription}</EmptyDescription>
             </EmptyHeader>
             <EmptyContent>
               <Button
@@ -121,23 +122,24 @@ export function ConversationList({
                 onClick={startNew}
               >
                 <Plus data-icon="inline-start" />
-                Start a conversation
+                {t.start}
               </Button>
             </EmptyContent>
           </Empty>
         ) : (
-          <ul className="space-y-1" aria-label="Conversations">
+          <ul className="space-y-1" aria-label={t.conversations}>
             {conversations.map((c) => (
               <li key={c.id}>
                 <ConversationItem
                   conversation={c}
+                  title={conversationTitle(c.title, locale)}
                   active={c.id === activeId}
                   renaming={renamingId === c.id}
                   onSelect={() => onSelect(c.id)}
                   onRename={() => setRenamingId(c.id)}
                   onRenameDone={(title) => {
                     setRenamingId(null)
-                    if (title && title !== c.title)
+                    if (title && title !== conversationTitle(c.title, locale))
                       rename.mutate({ id: c.id, title })
                   }}
                   onPin={() => setPinFrom(c)}
@@ -190,6 +192,7 @@ export function ConversationList({
 
 function ConversationItem({
   conversation: c,
+  title,
   active,
   renaming,
   canPin,
@@ -200,6 +203,8 @@ function ConversationItem({
   onDelete,
 }: {
   conversation: ConversationSummary
+  /** The title as shown (see `conversationTitle`). */
+  title: string
   active: boolean
   renaming: boolean
   canPin: boolean
@@ -210,8 +215,9 @@ function ConversationItem({
   onDelete: () => void
 }) {
   const locale = useLocale()
+  const t = useT()
   const meta = [
-    pluralize(c.message_count, "message"),
+    t.workspace.messages(c.message_count),
     formatRelativeShort(c.last_message_at ?? c.created_at, locale),
   ].join(" · ")
 
@@ -226,9 +232,9 @@ function ConversationItem({
         {renaming ? (
           <Input
             autoFocus
-            defaultValue={c.title}
+            defaultValue={title}
             maxLength={120}
-            aria-label="Conversation title"
+            aria-label={t.workspace.titleLabel}
             className="h-7"
             onBlur={(e) => onRenameDone(e.currentTarget.value.trim())}
             onKeyDown={(e) => {
@@ -243,7 +249,7 @@ function ConversationItem({
             aria-current={active ? "true" : undefined}
             className="block w-full truncate text-left font-medium outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:outline-2 focus-visible:after:outline-ring"
           >
-            {c.title}
+            {title}
           </button>
         )}
         <p
@@ -265,7 +271,7 @@ function ConversationItem({
               <Button
                 variant="ghost"
                 size="icon-xs"
-                aria-label={`Actions for ${c.title}`}
+                aria-label={t.common.actionsFor(title)}
                 className="opacity-60 group-hover/conv:opacity-100 focus-visible:opacity-100 data-popup-open:opacity-100"
               />
             }
@@ -275,16 +281,16 @@ function ConversationItem({
           <DropdownMenuContent align="end" className="min-w-52">
             <DropdownMenuItem onClick={onRename}>
               <Pencil />
-              Rename
+              {t.workspace.rename}
             </DropdownMenuItem>
             <DropdownMenuItem disabled={!canPin} onClick={onPin}>
               <Pin />
-              Pin to a combination…
+              {t.workspace.pin}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onClick={onDelete}>
               <Trash2 />
-              Delete
+              {t.common.delete}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>

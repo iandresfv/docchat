@@ -20,12 +20,9 @@ import {
 } from "@/components/ui/select"
 import { Spinner } from "@/components/ui/spinner"
 import { useComponentCatalog } from "@/features/experiments/queries"
+import { useT } from "@/i18n/use-t"
 
-const axes: { axis: Axis; label: string }[] = [
-  { axis: "llm", label: "LLM" },
-  { axis: "retriever", label: "Retriever" },
-  { axis: "memory", label: "Memory" },
-]
+const axes: Axis[] = ["llm", "retriever", "memory"]
 
 /**
  * Picks an explicit (llm, retriever, memory) combination. The result is a new
@@ -45,23 +42,23 @@ export function PinConversationDialog({
   onConfirm: (components: Components) => void
 }) {
   const { data: catalog } = useComponentCatalog()
+  const t = useT()
   const [value, setValue] = useState<Partial<Components>>(initial ?? {})
-  const complete = axes.every(({ axis }) => !!value[axis])
+  const complete = axes.every((axis) => !!value[axis])
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>New pinned conversation</DialogTitle>
-          <DialogDescription>
-            Pinned conversations use exactly this combination and are excluded
-            from the experiment summary by default.
-          </DialogDescription>
+          <DialogTitle>{t.workspace.pinTitle}</DialogTitle>
+          <DialogDescription>{t.workspace.pinDescription}</DialogDescription>
         </DialogHeader>
         <FieldGroup>
-          {axes.map(({ axis, label }) => (
+          {axes.map((axis) => (
             <Field key={axis}>
-              <FieldLabel htmlFor={`pin-${axis}`}>{label}</FieldLabel>
+              <FieldLabel htmlFor={`pin-${axis}`}>
+                {t.workspace.axes[axis]}
+              </FieldLabel>
               <Select
                 value={value[axis] ?? null}
                 onValueChange={(arm) =>
@@ -69,7 +66,7 @@ export function PinConversationDialog({
                 }
               >
                 <SelectTrigger id={`pin-${axis}`} className="w-full">
-                  <SelectValue placeholder={`Choose ${label.toLowerCase()}`} />
+                  <SelectValue placeholder={t.workspace.choose[axis]} />
                 </SelectTrigger>
                 <SelectContent>
                   {catalog?.[axis].map((arm) => (
@@ -91,7 +88,7 @@ export function PinConversationDialog({
         </FieldGroup>
         <DialogFooter>
           <Button variant="outline" onClick={() => onOpenChange(false)}>
-            Cancel
+            {t.common.cancel}
           </Button>
           <Button
             disabled={!complete || pending}
@@ -100,7 +97,7 @@ export function PinConversationDialog({
             }}
           >
             {pending && <Spinner />}
-            Create
+            {t.workspace.create}
           </Button>
         </DialogFooter>
       </DialogContent>

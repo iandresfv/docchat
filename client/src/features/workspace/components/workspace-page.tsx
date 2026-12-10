@@ -28,12 +28,13 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { ChatPanel } from "@/features/chat/components/chat-panel"
 import { breakpoints, useMediaQuery } from "@/hooks/use-media-query"
-import { strings } from "@/lib/strings"
+import { useLocale, useT } from "@/i18n/use-t"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
 import { usePreferences } from "@/stores/preferences"
 
 import { useConversations, usePdfDetail } from "../queries"
 import { useViewer } from "../store"
+import { conversationTitle } from "../title"
 import { type WorkspaceControls } from "./controls"
 import { ConversationList } from "./conversation-list"
 import { PdfViewer } from "./pdf-viewer"
@@ -46,6 +47,8 @@ export function WorkspacePage() {
   const pdfQuery = usePdfDetail(pdfId)
   const conversationsQuery = useConversations(pdfId)
   const openViewer = useViewer((s) => s.open)
+  const t = useT()
+  const locale = useLocale()
 
   const xl = useMediaQuery(breakpoints.xl)
   const lg = useMediaQuery(breakpoints.lg)
@@ -94,9 +97,9 @@ export function WorkspacePage() {
   useConversationShortcuts(conversations, activeId, select)
 
   useBreadcrumbs([
-    { label: strings.nav.library, to: "/documents" },
+    { label: t.nav.library, to: "/documents" },
     ...(pdf ? [{ label: pdf.name, to: `/documents/${pdf.id}` }] : []),
-    ...(active ? [{ label: active.title }] : []),
+    ...(active ? [{ label: conversationTitle(active.title, locale) }] : []),
   ])
 
   if (
@@ -110,12 +113,12 @@ export function WorkspacePage() {
           <EmptyMedia variant="icon">
             <FileSearch />
           </EmptyMedia>
-          <EmptyTitle>Document not found</EmptyTitle>
-          <EmptyDescription>It may have been deleted.</EmptyDescription>
+          <EmptyTitle>{t.workspace.notFound}</EmptyTitle>
+          <EmptyDescription>{t.workspace.notFoundDescription}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button render={<Link to="/documents" />} nativeButton={false}>
-            Back to Library
+            {t.workspace.backToLibrary}
           </Button>
         </EmptyContent>
       </Empty>
@@ -168,7 +171,7 @@ export function WorkspacePage() {
       href="#composer"
       className="sr-only z-50 rounded-md bg-primary px-3 py-2 text-primary-foreground focus:not-sr-only focus:absolute focus:top-2 focus:left-2"
     >
-      Skip to composer
+      {t.workspace.skipToComposer}
     </a>
   )
 
@@ -183,13 +186,13 @@ export function WorkspacePage() {
         <TabsList className="mx-3 mt-2 grid w-auto grid-cols-3">
           <TabsTrigger value="chat">
             <MessagesSquare />
-            Chat
+            {t.workspace.chat}
           </TabsTrigger>
           <TabsTrigger value="document">
             <FileText />
-            Document
+            {t.workspace.document}
           </TabsTrigger>
-          <TabsTrigger value="history">History</TabsTrigger>
+          <TabsTrigger value="history">{t.workspace.history}</TabsTrigger>
         </TabsList>
         <TabsContent value="chat" className="min-h-0 flex-1">
           {chat}
@@ -240,7 +243,7 @@ export function WorkspacePage() {
           side="right"
           open={viewerSheet}
           onOpenChange={setViewerSheet}
-          title="Document"
+          title={t.workspace.document}
         >
           {viewer()}
         </SidePanel>
@@ -250,7 +253,7 @@ export function WorkspacePage() {
           side="left"
           open={historySheet}
           onOpenChange={setHistorySheet}
-          title="Conversations"
+          title={t.workspace.conversations}
         >
           {list}
         </SidePanel>
@@ -272,6 +275,7 @@ function SidePanel({
   title: string
   children: ReactNode
 }) {
+  const t = useT()
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent
@@ -284,7 +288,7 @@ function SidePanel({
       >
         <SheetHeader className="sr-only">
           <SheetTitle>{title}</SheetTitle>
-          <SheetDescription>{title} panel</SheetDescription>
+          <SheetDescription>{t.workspace.panel(title)}</SheetDescription>
         </SheetHeader>
         <div className="min-h-0 flex-1 pt-10">{children}</div>
       </SheetContent>
