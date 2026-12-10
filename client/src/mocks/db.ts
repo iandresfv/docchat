@@ -63,6 +63,8 @@ function seedPdf(
     page_count: pages,
     chunk_count: Math.round(pages * 2.6),
     error: null,
+    error_code: null,
+    error_params: null,
     created_at: createdAt,
     ingested_at: createdAt,
     final_status: "ready",
@@ -149,6 +151,7 @@ function seed(): MockDb {
           ingested_at: null,
           error:
             "The PDF has no text layer; scanned documents are not supported.",
+          error_code: "pdf-without-text",
           final_status: "failed",
           frozen_status: "failed",
         }

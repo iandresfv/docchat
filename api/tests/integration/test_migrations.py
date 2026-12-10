@@ -102,3 +102,49 @@ def test_the_usage_ledger_starts_with_the_answers_that_exist(database_url: str) 
     assert [(r[0], r[1], r[2], r[3], float(r[4])) for r in rows] == [
         (user_id, "answer", 120, 0, 0.00012)
     ]
+
+
+def test_failed_pdfs_get_the_code_of_their_stored_message(database_url: str) -> None:
+    config = alembic_config(database_url)
+    command.downgrade(config, "0004")
+    errors = {
+        "The PDF has 250 pages; the limit is 200.": (
+            "too-many-pages",
+            {"pages": 250, "limit": 200},
+        ),
+        "The PDF is password-protected.": ("pdf-encrypted", None),
+        "The file is not a readable PDF.": ("pdf-unreadable", None),
+        "The PDF has no text layer; scanned documents are not supported.": (
+            "pdf-without-text",
+            None,
+        ),
+        "This PDF could not be indexed because of a problem on our side, not with the file.": (
+            "ingestion-failed",
+            None,
+        ),
+        "RateLimitError: 429 from the embeddings provider": (None, None),
+    }
+    engine = create_engine(database_url)
+    with engine.begin() as connection:
+        user_id = connection.execute(text("SELECT gen_random_uuid()")).scalar_one()
+        connection.execute(
+            text("INSERT INTO users (id, email) VALUES (:u, 'b@example.com')"), {"u": user_id}
+        )
+        for error in errors:
+            connection.execute(
+                text(
+                    "INSERT INTO pdfs (id, user_id, name, storage_key, size_bytes, status, error) "
+                    "VALUES (gen_random_uuid(), :u, 'a.pdf', 'k', 1, 'failed', :e)"
+                ),
+                {"u": user_id, "e": error},
+            )
+
+    command.upgrade(config, "head")
+
+    with engine.connect() as connection:
+        rows = connection.execute(
+            text("SELECT error, error_code, error_params FROM pdfs WHERE user_id = :u"),
+            {"u": user_id},
+        ).all()
+    engine.dispose()
+    assert {row[0]: (row[1], row[2]) for row in rows} == errors

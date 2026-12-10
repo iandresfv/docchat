@@ -9,7 +9,14 @@ from uuid import UUID
 import structlog
 from langchain_core.embeddings import Embeddings
 
-from docchat.core.errors import PdfTooLarge, PdfUnreadable, UpstreamUnavailable, describe_error
+from docchat.core.errors import (
+    ErrorCode,
+    Params,
+    PdfTooLarge,
+    PdfUnreadable,
+    UpstreamUnavailable,
+    describe_error,
+)
 from docchat.core.settings import Settings
 from docchat.db.repositories.pdf_status import PdfStatusRepository
 from docchat.observability.metrics import INGESTION_SECONDS, INGESTION_TOTAL
@@ -33,13 +40,22 @@ FAILED_ON_OUR_SIDE = (
 )
 
 
-def failure_reason(exc: BaseException) -> str:
+@dataclass(frozen=True, slots=True)
+class FailureReason:
+    """Why a PDF failed: the message, and its code and numbers for a client to word it."""
+
+    text: str
+    code: ErrorCode | None = None
+    params: Params | None = None
+
+
+def failure_reason(exc: BaseException) -> FailureReason:
     """What the library shows under a PDF that failed. A file that cannot be indexed says why,
     in words this app wrote. Any other failure is the deployment's, and a provider's message
     (a rate limit, a missing payment method) means nothing to the user: it stays in the log."""
     if isinstance(exc, PdfUnreadable | PdfTooLarge) and exc.detail:
-        return exc.detail
-    return FAILED_ON_OUR_SIDE
+        return FailureReason(exc.detail, exc.code, exc.params)
+    return FailureReason(FAILED_ON_OUR_SIDE, ErrorCode.INGESTION_FAILED)
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,7 +116,8 @@ class IngestionService:
         exception."""
         INGESTION_TOTAL.labels("failed").inc()
         logger.warning("ingestion.failed", pdf_id=str(pdf_id), error=describe_error(exc))
-        self._require_statuses().fail(pdf_id, failure_reason(exc))
+        reason = failure_reason(exc)
+        self._require_statuses().fail(pdf_id, reason.text, code=reason.code, params=reason.params)
 
     def run(self, pdf_id: UUID, key: str) -> IngestionResult:
         """Index the PDF stored under `key`. Running it again replaces the previous result."""

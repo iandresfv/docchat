@@ -60,6 +60,8 @@ class ErrorCode(StrEnum):
     PDF_NOT_READY = "pdf-not-ready"
     LINK_INVALID = "link-invalid"
     LINK_EXPIRED = "link-expired"
+    # Only under a failed PDF (`PdfOut.error_code`): the failure was the deployment's.
+    INGESTION_FAILED = "ingestion-failed"
 
 
 type Params = Mapping[str, int | str]

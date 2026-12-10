@@ -1989,7 +1989,8 @@
           "answer-in-progress",
           "pdf-not-ready",
           "link-invalid",
-          "link-expired"
+          "link-expired",
+          "ingestion-failed"
         ],
         "title": "ErrorCode",
         "description": "The exact reason of a problem the user reads, as an RFC 9457 extension member.\n\n`type` names the kind of problem and `detail` words it in English; `code`, with the numbers\nin `params`, lets a client word it in its own language. Problems the user never reads (a\nmissing resource, an expired token, a field Pydantic rejects) carry no code."
@@ -2322,6 +2323,39 @@
             "title": "Error",
             "description": "Why the ingestion failed, written for the user."
           },
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`error` as a code, for a client to word it in its own language; null for a reason stored before codes existed."
+          },
+          "error_params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Params",
+            "description": "The numbers in `error`, by name (`pages`, `limit`)."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2363,6 +2397,8 @@
           "chunk_count",
           "status",
           "error",
+          "error_code",
+          "error_params",
           "created_at",
           "ingested_at",
           "conversation_count",
@@ -2424,6 +2460,39 @@
             "title": "Error",
             "description": "Why the ingestion failed, written for the user."
           },
+          "error_code": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorCode"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`error` as a code, for a client to word it in its own language; null for a reason stored before codes existed."
+          },
+          "error_params": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "anyOf": [
+                    {
+                      "type": "integer"
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error Params",
+            "description": "The numbers in `error`, by name (`pages`, `limit`)."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -2455,6 +2524,8 @@
           "chunk_count",
           "status",
           "error",
+          "error_code",
+          "error_params",
           "created_at",
           "ingested_at",
           "conversation_count"
