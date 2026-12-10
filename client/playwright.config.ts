@@ -11,6 +11,8 @@ export default defineConfig({
   reporter: process.env.CI ? [["github"], ["html", { open: "never" }]] : "list",
   use: {
     baseURL,
+    // The suite reads the English copy; tests/e2e/spanish.spec.ts overrides it.
+    locale: "en-US",
     trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],

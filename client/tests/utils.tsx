@@ -6,7 +6,9 @@ import { RouterProvider } from "react-router/dom"
 import { expect } from "vitest"
 
 import { TooltipProvider } from "@/components/ui/tooltip"
+import type { Locale } from "@/i18n/locales"
 import { createQueryClient } from "@/lib/query-client"
+import { usePreferences } from "@/stores/preferences"
 
 const rendered = new Set<QueryClient>()
 
@@ -23,7 +25,13 @@ export function renderWithProviders(ui: ReactNode) {
   }
 }
 
-export function renderRoutes(routes: RouteObject[], initialPath = "/") {
+/** Renders the routes at `initialPath`; `locale` picks the language (tests/setup.ts resets it). */
+export function renderRoutes(
+  routes: RouteObject[],
+  initialPath = "/",
+  { locale }: { locale?: Locale } = {}
+) {
+  if (locale) usePreferences.setState({ language: locale })
   const router = createMemoryRouter(routes, { initialEntries: [initialPath] })
   return { router, ...renderWithProviders(<RouterProvider router={router} />) }
 }

@@ -5,6 +5,7 @@ import { createRoot } from "react-dom/client"
 
 import { App } from "@/app"
 import { installAuthBridge } from "@/features/auth/session"
+import { takeLanguageParam } from "@/i18n/use-t"
 
 async function bootstrap() {
   if (import.meta.env.VITE_API_MOCKS === "true") {
@@ -12,6 +13,7 @@ async function bootstrap() {
     await startMockApi()
   }
   installAuthBridge()
+  takeLanguageParam()
 
   const root = document.getElementById("root")
   if (!root) throw new Error("#root element not found")

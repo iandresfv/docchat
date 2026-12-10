@@ -204,6 +204,8 @@ export const en = {
     appearance: "Appearance",
     theme: "Theme",
     themeHint: "System follows your operating system setting.",
+    language: "Language",
+    languageHint: "System follows your browser's language.",
     chat: "Chat",
     streamAnswers: "Stream answers by default",
     streamHint:

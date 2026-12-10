@@ -2,6 +2,7 @@ import { FileText } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link, Outlet, useMatch } from "react-router"
 
+import { LanguageSwitch } from "@/components/shared/language-switch"
 import { useT } from "@/i18n/use-t"
 import { links } from "@/lib/links"
 
@@ -23,8 +24,10 @@ export function AuthLayout() {
         {import.meta.env.VITE_API_MOCKS === "true" && (
           <p className="rounded-lg border border-dashed px-3 py-2 text-center text-xs text-muted-foreground">
             {t.auth.mockHint}{" "}
-            <span className="font-mono">demo@docchat.dev</span> /{" "}
-            <span className="font-mono">docchat-demo</span>
+            <span className="font-mono whitespace-nowrap">
+              demo@docchat.dev
+            </span>{" "}
+            / <span className="font-mono whitespace-nowrap">docchat-demo</span>
           </p>
         )}
         <div className="space-y-1 pt-2 text-center text-xs text-balance text-muted-foreground">
@@ -59,6 +62,7 @@ export function AuthLayout() {
             </Link>
           </p>
         )}
+        <LanguageSwitch />
       </div>
     </main>
   )

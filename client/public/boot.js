@@ -13,8 +13,12 @@
   }
   try {
     // The same choice as resolveLocale() in src/i18n/locales.ts, with the same offered list.
-    const offered = ["en"]
-    const language = localStorage.getItem("docchat.lang") ?? "system"
+    // A `?lang=` in the address wins, as takeLanguageParam() in src/i18n/use-t.ts makes it.
+    const offered = ["en", "es"]
+    const param = new URLSearchParams(location.search).get("lang")
+    const language = offered.includes(param)
+      ? param
+      : (localStorage.getItem("docchat.lang") ?? "system")
     const primaries = (
       language === "system" ? navigator.languages : [language]
     ).map((tag) => tag.split("-")[0].toLowerCase())

@@ -2,6 +2,8 @@ import { ArrowLeft, FileText } from "lucide-react"
 import type { ReactNode } from "react"
 import { Link } from "react-router"
 
+import { LanguageSwitch } from "@/components/shared/language-switch"
+
 import { type Processor, PROCESSORS } from "./processors"
 
 export function PrivacyLayout({
@@ -19,13 +21,16 @@ export function PrivacyLayout({
     <main className="min-h-svh bg-background px-4 py-10">
       <article className="mx-auto flex w-full max-w-2xl flex-col gap-8">
         <header className="flex flex-col gap-4">
-          <Link
-            to="/"
-            className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-          >
-            <ArrowLeft className="size-4" aria-hidden />
-            {back}
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Link
+              to="/"
+              className="flex w-fit items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
+            >
+              <ArrowLeft className="size-4" aria-hidden />
+              {back}
+            </Link>
+            <LanguageSwitch />
+          </div>
           <div className="flex items-center gap-3">
             <span className="flex size-9 items-center justify-center rounded-lg bg-primary text-primary-foreground">
               <FileText className="size-4" aria-hidden />

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - Error responses carry a `code` naming the exact reason, such as `too-many-pages`, and `params` with the numbers in the message, so a client can word the error in its own language. `type`, `title` and `detail` are unchanged.
 - A failed PDF also carries `error_code` and `error_params`, so the library can say why in the reader's language. PDFs that failed earlier get theirs from their message (migration `0005`).
 - The privacy page is also written in Spanish, and it says the language preference is kept in the browser.
+- DocChat is available in Spanish. The client follows the browser's language until one is chosen in Settings, on the sign-in page or on the privacy page, and the choice is kept on the device. `?lang=es` opens it in Spanish. Answers already follow the language of each question.
 
 ### Changed
 - The client keeps its text in a dictionary per language, follows a language preference stored with the theme, and sets `<html lang>` before the first paint. English stays the only language offered for now.
