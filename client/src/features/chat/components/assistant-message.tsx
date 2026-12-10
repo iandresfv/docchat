@@ -68,12 +68,12 @@ export function AnswerHeader({
   model: string | null
   streaming?: boolean
 }) {
-  const t = useT().chat
+  const t = useT()
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
-      <span className="font-medium text-foreground">DocChat</span>
+      <span className="font-medium text-foreground">{t.app.name}</span>
       {streaming ? (
-        <Spinner className="size-3" aria-label={t.generating} />
+        <Spinner className="size-3" aria-label={t.chat.generating} />
       ) : (
         model && (
           <Badge
