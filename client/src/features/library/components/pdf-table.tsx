@@ -10,6 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { useLocale } from "@/i18n/use-t"
 import { formatBytes, formatRelative } from "@/lib/format"
 
 import { PdfActionsMenu } from "./pdf-actions-menu"
@@ -24,6 +25,7 @@ export function PdfTable({
   onDelete: (pdf: Pdf) => void
   onRetry: (pdf: Pdf) => void
 }) {
+  const locale = useLocale()
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <Table>
@@ -70,10 +72,10 @@ export function PdfTable({
                 {pdf.page_count ?? "—"}
               </TableCell>
               <TableCell className="text-right tabular-nums max-sm:hidden">
-                {formatBytes(pdf.size_bytes)}
+                {formatBytes(pdf.size_bytes, locale)}
               </TableCell>
               <TableCell className="text-muted-foreground max-md:hidden">
-                {formatRelative(pdf.created_at)}
+                {formatRelative(pdf.created_at, locale)}
               </TableCell>
               <TableCell>
                 <PdfActionsMenu

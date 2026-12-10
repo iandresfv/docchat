@@ -17,6 +17,7 @@ import {
 } from "@/components/ui/empty"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Switch } from "@/components/ui/switch"
+import { useLocale } from "@/i18n/use-t"
 import { formatRelative } from "@/lib/format"
 import { strings } from "@/lib/strings"
 import { cn } from "@/lib/utils"
@@ -52,6 +53,7 @@ export function ExperimentsPage() {
   const summary = useExperimentSummary(includePinned)
   const catalog = useComponentCatalog()
   const now = useNow(30_000)
+  const locale = useLocale()
 
   const data = summary.data
   const totalRatings =
@@ -82,7 +84,7 @@ export function ExperimentsPage() {
                 className={cn(summary.isFetching && "animate-spin")}
               />
               {data
-                ? `Updated ${formatRelative(data.generated_at, now)}`
+                ? `Updated ${formatRelative(data.generated_at, locale, now)}`
                 : "Refresh"}
             </Button>
           </>

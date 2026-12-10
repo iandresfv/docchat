@@ -32,6 +32,7 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
+import { useLocale } from "@/i18n/use-t"
 import { formatRelativeShort, pluralize } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -208,9 +209,10 @@ function ConversationItem({
   onPin: () => void
   onDelete: () => void
 }) {
+  const locale = useLocale()
   const meta = [
     pluralize(c.message_count, "message"),
-    formatRelativeShort(c.last_message_at ?? c.created_at),
+    formatRelativeShort(c.last_message_at ?? c.created_at, locale),
   ].join(" · ")
 
   return (

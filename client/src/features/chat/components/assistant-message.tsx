@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
+import { useLocale } from "@/i18n/use-t"
 import { usePreferences } from "@/stores/preferences"
 
 import { MessageMarkdown } from "./markdown"
@@ -30,7 +31,8 @@ export const AssistantMessage = memo(function AssistantMessage({
   actions,
 }: Props) {
   const showUsage = usePreferences((s) => s.showUsage)
-  const meta = showUsage ? messageMetaLine(message) : null
+  const locale = useLocale()
+  const meta = showUsage ? messageMetaLine(message, locale) : null
   const partial = message.finish_reason
     ? partialLabel[message.finish_reason]
     : undefined

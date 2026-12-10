@@ -39,6 +39,7 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { deleteAccount, signOut } from "@/features/auth/session"
+import { useLocale } from "@/i18n/use-t"
 import { formatCost, formatTokens } from "@/lib/format"
 import { strings } from "@/lib/strings"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
@@ -173,6 +174,7 @@ function ChatSection() {
 
 function UsageSection() {
   const usage = useQuery({ queryKey: ["usage", "me"], queryFn: usageApi.me })
+  const locale = useLocale()
 
   return (
     <Section title="Usage" description="Tokens and cost of your answers.">
@@ -210,8 +212,8 @@ function UsageSection() {
             )}
           >
             <ProgressLabel>
-              Daily budget {formatTokens(usage.data.today.tokens)} /{" "}
-              {formatTokens(usage.data.limits.daily_tokens)} tokens
+              Daily budget {formatTokens(usage.data.today.tokens, locale)} /{" "}
+              {formatTokens(usage.data.limits.daily_tokens, locale)} tokens
             </ProgressLabel>
             <ProgressValue />
           </Progress>
@@ -222,14 +224,15 @@ function UsageSection() {
 }
 
 function UsageTile({ label, period }: { label: string; period: UsagePeriod }) {
+  const locale = useLocale()
   return (
     <div className="rounded-lg border p-3">
       <p className="text-xs text-muted-foreground">{label}</p>
       <dl className="mt-2 grid grid-cols-3 gap-2">
         {[
-          ["Tokens", formatTokens(period.tokens)],
+          ["Tokens", formatTokens(period.tokens, locale)],
           ["Messages", String(period.messages)],
-          ["Cost", formatCost(period.cost_usd)],
+          ["Cost", formatCost(period.cost_usd, locale)],
         ].map(([term, value]) => (
           <div key={term}>
             <dt className="text-xs text-muted-foreground">{term}</dt>
