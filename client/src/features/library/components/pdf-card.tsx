@@ -2,6 +2,7 @@ import { FileText } from "lucide-react"
 import { Link } from "react-router"
 
 import type { Pdf } from "@/api/types"
+import { useLocale } from "@/i18n/use-t"
 import { formatRelative } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -21,6 +22,7 @@ interface Props {
  */
 export function PdfCard({ pdf, onDelete, onRetry }: Props) {
   const ready = pdf.status === "ready"
+  const locale = useLocale()
 
   return (
     <article
@@ -47,7 +49,7 @@ export function PdfCard({ pdf, onDelete, onRetry }: Props) {
             )}
           </h2>
           <p className="mt-0.5 text-xs text-muted-foreground">
-            {pdfMetaLine(pdf)}
+            {pdfMetaLine(pdf, locale)}
           </p>
         </div>
         <div className="relative z-10 -mt-1 -mr-1">
@@ -62,7 +64,7 @@ export function PdfCard({ pdf, onDelete, onRetry }: Props) {
       <div className="mt-auto flex items-center justify-between gap-2">
         <StatusBadge status={pdf.status} />
         <span className="text-xs text-muted-foreground">
-          created {formatRelative(pdf.created_at)}
+          created {formatRelative(pdf.created_at, locale)}
         </span>
       </div>
     </article>

@@ -34,6 +34,12 @@ export const en = {
     light: "Light",
     dark: "Dark",
   },
+  time: {
+    justNow: "just now",
+    minutesAgo: (n: number) => `${n} min ago`,
+    hoursAgo: (n: number) => `${n} h ago`,
+    daysAgo: (n: number) => `${n} d ago`,
+  },
 }
 
 export type Messages = typeof en

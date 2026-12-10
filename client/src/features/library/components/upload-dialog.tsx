@@ -18,6 +18,7 @@ import {
   ProgressValue,
 } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
+import { useLocale } from "@/i18n/use-t"
 import { formatBytes } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
@@ -38,6 +39,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
   const inputRef = useRef<HTMLInputElement>(null)
   const inputId = useId()
   const { state, upload, reset } = useUploadPdf()
+  const locale = useLocale()
   const { data } = usePdfs()
 
   // After upload, the PDF's live status comes from the polled library list.
@@ -144,7 +146,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
                 {file.name}
               </p>
               <p className="text-xs text-muted-foreground">
-                {formatBytes(file.size)}
+                {formatBytes(file.size, locale)}
               </p>
             </div>
             {!busy && !uploaded && (

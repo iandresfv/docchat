@@ -33,4 +33,10 @@ export const es: Messages = {
     light: "Claro",
     dark: "Oscuro",
   },
+  time: {
+    justNow: "hace un momento",
+    minutesAgo: (n: number) => `hace ${n} min`,
+    hoursAgo: (n: number) => `hace ${n} h`,
+    daysAgo: (n: number) => `hace ${n} d`,
+  },
 }

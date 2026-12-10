@@ -1,14 +1,18 @@
 import type { Message } from "@/api/types"
+import type { Locale } from "@/i18n/locales"
 import { formatCost, formatDuration, formatTokens } from "@/lib/format"
 
 /** "1.8 s · 3.9k in / 412 out · $0.0006" */
-export function messageMetaLine(message: Message): string | null {
+export function messageMetaLine(
+  message: Message,
+  locale: Locale
+): string | null {
   const parts: string[] = []
-  if (message.latency_ms) parts.push(formatDuration(message.latency_ms))
+  if (message.latency_ms) parts.push(formatDuration(message.latency_ms, locale))
   if (message.usage) {
     parts.push(
-      `${formatTokens(message.usage.input_tokens)} in / ${formatTokens(message.usage.output_tokens)} out`,
-      formatCost(message.usage.cost_usd)
+      `${formatTokens(message.usage.input_tokens, locale)} in / ${formatTokens(message.usage.output_tokens, locale)} out`,
+      formatCost(message.usage.cost_usd, locale)
     )
   }
   return parts.length ? parts.join(" · ") : null
