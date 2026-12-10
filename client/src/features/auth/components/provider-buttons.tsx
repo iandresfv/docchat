@@ -1,6 +1,7 @@
 import { providerSignInUrl } from "@/api/endpoints/auth"
 import type { IdentityProvider } from "@/api/types"
 import { buttonVariants } from "@/components/ui/button"
+import { useT } from "@/i18n/use-t"
 
 function GoogleMark() {
   return (
@@ -35,10 +36,10 @@ function GitHubMark() {
 
 const providers: Record<
   IdentityProvider,
-  { label: string; Mark: () => React.JSX.Element }
+  { name: string; Mark: () => React.JSX.Element }
 > = {
-  google: { label: "Continue with Google", Mark: GoogleMark },
-  github: { label: "Continue with GitHub", Mark: GitHubMark },
+  google: { name: "Google", Mark: GoogleMark },
+  github: { name: "GitHub", Mark: GitHubMark },
 }
 
 /**
@@ -52,10 +53,11 @@ export function ProviderButtons({
   offered: IdentityProvider[]
   returnTo: string
 }) {
+  const t = useT()
   return (
     <div className="flex flex-col gap-2">
       {offered.map((provider) => {
-        const { label, Mark } = providers[provider]
+        const { name, Mark } = providers[provider]
         return (
           <a
             key={provider}
@@ -67,7 +69,7 @@ export function ProviderButtons({
             })}
           >
             <Mark />
-            {label}
+            {t.auth.continueWith(name)}
           </a>
         )
       })}

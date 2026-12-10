@@ -1,9 +1,19 @@
+import type { ReactNode } from "react"
+
 import type { TitledSlug } from "@/api/errors"
 import type { ErrorCode, ErrorParams } from "@/api/types"
 
 import { count, megabytes, param, wait } from "../numbers"
 
 type Worded = Record<ErrorCode, (params: ErrorParams) => string>
+
+/** How the sign-in page renders the links of its support lines. */
+export interface SupportLinks {
+  github: (text: string) => ReactNode
+  sponsors: (text: string) => ReactNode
+  /** The last word and its emoji, kept on one line. */
+  ending: (word: string, emoji: string) => ReactNode
+}
 
 /** Problems by code, in the API's own English where it reads well. */
 const code: Worded = {
@@ -122,6 +132,72 @@ export const en = {
     tooLarge: "File is larger than 20 MB",
     notPdf: "Only PDF files are accepted",
     limited: "Upload limit reached, try again later",
+  },
+  auth: {
+    signin: {
+      title: "Sign in",
+      description: "Welcome back. Sign in to your documents.",
+      submit: "Sign in",
+      switchText: "Don't have an account?",
+      switchLink: "Sign up",
+    },
+    signup: {
+      title: "Create an account",
+      description: "Upload PDFs and ask cited questions about them.",
+      submit: "Create account",
+      switchText: "Already have an account?",
+      switchLink: "Sign in",
+    },
+    providersOnly: "Use your Google or GitHub account. No password needed.",
+    loadingMethods: "Loading sign-in options",
+    or: "or",
+    continueWith: (provider: string) => `Continue with ${provider}`,
+    email: "Email",
+    emailPlaceholder: "you@example.com",
+    password: "Password",
+    confirmPassword: "Confirm password",
+    showPassword: "Show password",
+    hidePassword: "Hide password",
+    invalidEmail: "Enter a valid email address.",
+    passwordRequired: "Enter your password.",
+    passwordTooShort: "Use at least 10 characters.",
+    passwordsDiffer: "Passwords don't match.",
+    invalidCredentials: "Invalid email or password.",
+    emailTaken: "An account with this email already exists.",
+    signinFailed: "We couldn't sign you in. Please try again.",
+    signupFailed: "We couldn't create your account. Please try again.",
+    tooManyAttempts: (seconds: number) =>
+      `Too many attempts, try again in ${seconds} s`,
+    /** Why a provider sign-in came back to this page (`?error=`, set by the API). */
+    providerErrors: {
+      cancelled: "Sign-in was cancelled.",
+      "email-not-verified":
+        "That account has no verified email. Verify it with the provider and try again.",
+      "email-in-use":
+        "That email already has an account that signs in with a password.",
+      "rate-limited": "Too many attempts. Wait a minute and try again.",
+    } as Partial<Record<string, string>>,
+    why: (privacy: ReactNode) => (
+      <>
+        DocChat is free, and every answer is paid out of my own pocket. Signing
+        in lets me set fair daily limits so no one drains the AI budget. Your
+        data is only used to run the app: never sold, never used for ads. More
+        in {privacy}.
+      </>
+    ),
+    privacy: "Privacy",
+    mockHint: "Mock API · sign in with",
+    coffeeQuestion: "Did DocChat save you from reading 200 pages?",
+    codeLine: (l: SupportLinks) => (
+      <>
+        Did the code impress you? It&apos;s all {l.github("on GitHub")}, and{" "}
+        {l.sponsors("sponsors")} keep it {l.ending("alive", "🌚")}
+      </>
+    ),
+    accountMenu: "Account menu",
+    signOut: "Sign out",
+    sessionExpired: "Session expired",
+    accountDeleted: "Your account was deleted",
   },
   shell: {
     primaryNav: "Primary",

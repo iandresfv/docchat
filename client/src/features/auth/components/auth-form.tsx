@@ -1,12 +1,12 @@
 import { zodResolver } from "@hookform/resolvers/zod"
 import { useMutation } from "@tanstack/react-query"
 import { CircleAlert } from "lucide-react"
-import { useState } from "react"
+import { useMemo, useState } from "react"
 import { type Path, useForm } from "react-hook-form"
 import { Link, Navigate, useNavigate, useSearchParams } from "react-router"
 
 import { authApi } from "@/api/endpoints/auth"
-import { type ApiError, isApiError } from "@/api/errors"
+import { type ApiError, describeError, isApiError } from "@/api/errors"
 import type { AuthResponse } from "@/api/types"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
@@ -28,6 +28,9 @@ import {
 import { Input } from "@/components/ui/input"
 import { Spinner } from "@/components/ui/spinner"
 import { useCountdown } from "@/hooks/use-countdown"
+import type { Locale } from "@/i18n/locales"
+import { messages } from "@/i18n/messages"
+import { useLocale } from "@/i18n/use-t"
 import { useSession } from "@/stores/session"
 
 import {
@@ -44,53 +47,34 @@ import { ProviderButtons } from "./provider-buttons"
 type Mode = "signin" | "signup"
 type Values = SigninValues & Partial<Pick<SignupValues, "confirmPassword">>
 
-const copy = {
-  signin: {
-    title: "Sign in",
-    description: "Welcome back. Sign in to your documents.",
-    submit: "Sign in",
-    switchText: "Don't have an account?",
-    switchLink: "Sign up",
-    switchTo: "/signup",
-  },
-  signup: {
-    title: "Create an account",
-    description: "Upload PDFs and ask cited questions about them.",
-    submit: "Create account",
-    switchText: "Already have an account?",
-    switchLink: "Sign in",
-    switchTo: "/signin",
-  },
-} as const
+const switchTo = { signin: "/signup", signup: "/signin" } as const
 
-/** Why a provider sign-in came back to this page (`?error=`, set by the API). */
-const providerErrors: Record<string, string> = {
-  cancelled: "Sign-in was cancelled.",
-  "email-not-verified":
-    "That account has no verified email. Verify it with the provider and try again.",
-  "email-in-use":
-    "That email already has an account that signs in with a password.",
-  "rate-limited": "Too many attempts. Wait a minute and try again.",
-}
-const providerErrorFallback = "We couldn't sign you in. Please try again."
-
-function serverMessage(error: ApiError, mode: Mode): string {
-  switch (error.slug) {
+function serverMessage(error: ApiError, mode: Mode, locale: Locale): string {
+  const t = messages[locale].auth
+  switch (error.code ?? error.slug) {
+    case "invalid-credentials":
     case "unauthorized":
-      return "Invalid email or password."
+      return t.invalidCredentials
+    case "email-taken":
     case "conflict":
-      return "An account with this email already exists."
-    case "network":
-      return error.detail ?? error.title
+      return t.emailTaken
+    case "network": {
+      const text = describeError(error, locale)
+      return text.detail ?? text.title
+    }
     default:
-      return mode === "signin"
-        ? "We couldn't sign you in. Please try again."
-        : "We couldn't create your account. Please try again."
+      return mode === "signin" ? t.signinFailed : t.signupFailed
   }
 }
 
 export function AuthForm({ mode }: { mode: Mode }) {
-  const text = copy[mode]
+  const locale = useLocale()
+  const t = messages[locale]
+  const text = t.auth[mode]
+  const schema = useMemo(
+    () => (mode === "signup" ? signupSchema(t) : signinSchema(t)),
+    [mode, t]
+  )
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const signedIn = useSession((s) => s.signedIn)
@@ -98,7 +82,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const secondsLeft = useCountdown(blockedUntil)
 
   const form = useForm<Values>({
-    resolver: zodResolver(mode === "signup" ? signupSchema : signinSchema),
+    resolver: zodResolver(schema),
     mode: "onSubmit",
     defaultValues: { email: "", password: "", confirmPassword: "" },
   })
@@ -163,7 +147,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
   const providerError =
     providerErrorCode === null
       ? null
-      : (providerErrors[providerErrorCode] ?? providerErrorFallback)
+      : (t.auth.providerErrors[providerErrorCode] ?? t.auth.signinFailed)
 
   // Without passwords there are no accounts to create here: a provider's first
   // sign-in is the sign-up.
@@ -184,13 +168,13 @@ export function AuthForm({ mode }: { mode: Mode }) {
         </CardTitle>
         <CardDescription>
           {methods?.password === false
-            ? "Use your Google or GitHub account. No password needed."
+            ? t.auth.providersOnly
             : text.description}
         </CardDescription>
       </CardHeader>
       {methods === undefined && (
         <CardContent className="flex justify-center py-6">
-          <Spinner aria-label="Loading sign-in options" />
+          <Spinner aria-label={t.auth.loadingMethods} />
         </CardContent>
       )}
       {methods && (providerError || methods.oauth.length > 0) && (
@@ -207,7 +191,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
             )}
             {methods.oauth.length > 0 && methods.password && (
               <FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-                or
+                {t.auth.or}
               </FieldSeparator>
             )}
           </FieldGroup>
@@ -225,23 +209,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
                   <CircleAlert />
                   <AlertTitle>
                     {error.status === 429
-                      ? `Too many attempts, try again in ${secondsLeft} s`
-                      : serverMessage(error, mode)}
+                      ? t.auth.tooManyAttempts(secondsLeft)
+                      : serverMessage(error, mode, locale)}
                   </AlertTitle>
                   {error.requestId && error.status >= 500 && (
                     <AlertDescription className="font-mono text-xs">
-                      Request ID: {error.requestId}
+                      {t.shell.requestId}: {error.requestId}
                     </AlertDescription>
                   )}
                 </Alert>
               )}
               <Field data-invalid={!!form.formState.errors.email}>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{t.auth.email}</FieldLabel>
                 <Input
                   type="email"
                   autoComplete="email"
                   autoFocus
-                  placeholder="you@example.com"
+                  placeholder={t.auth.emailPlaceholder}
                   {...fieldProps("email")}
                 />
                 <FieldError
@@ -250,7 +234,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
                 />
               </Field>
               <Field data-invalid={!!form.formState.errors.password}>
-                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <FieldLabel htmlFor="password">{t.auth.password}</FieldLabel>
                 <PasswordInput
                   autoComplete={
                     mode === "signup" ? "new-password" : "current-password"
@@ -265,7 +249,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               {mode === "signup" && (
                 <Field data-invalid={!!form.formState.errors.confirmPassword}>
                   <FieldLabel htmlFor="confirmPassword">
-                    Confirm password
+                    {t.auth.confirmPassword}
                   </FieldLabel>
                   <PasswordInput
                     autoComplete="new-password"
@@ -293,7 +277,7 @@ export function AuthForm({ mode }: { mode: Mode }) {
               {text.switchText}{" "}
               <Link
                 to={{
-                  pathname: text.switchTo,
+                  pathname: switchTo[mode],
                   search: searchParams.toString(),
                 }}
                 className="font-medium text-primary underline-offset-4 hover:underline"
@@ -307,17 +291,14 @@ export function AuthForm({ mode }: { mode: Mode }) {
       {mode === "signin" && methods && (
         <CardContent>
           <p className="text-xs leading-relaxed text-muted-foreground">
-            DocChat is free, and every answer is paid out of my own pocket.
-            Signing in lets me set fair daily limits so no one drains the AI
-            budget. Your data is only used to run the app: never sold, never
-            used for ads. More in{" "}
-            <Link
-              to="/privacy"
-              className="underline underline-offset-4 hover:text-foreground"
-            >
-              Privacy
-            </Link>
-            .
+            {t.auth.why(
+              <Link
+                to="/privacy"
+                className="underline underline-offset-4 hover:text-foreground"
+              >
+                {t.auth.privacy}
+              </Link>
+            )}
           </p>
         </CardContent>
       )}

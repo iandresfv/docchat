@@ -12,6 +12,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - The client formats dates and numbers for the language in use: Spanish writes `1,5 MB`, `hace 2 h` and `9 dic 2026`. English output is unchanged.
 - Error messages in the client are worded from the error's `code`, and from its kind when the API sends none, so a screen in another language never shows the API's English. A wait past two minutes reads in minutes.
 - The app shell (navigation, sidebar, keyboard shortcuts, the offline banner and the error pages) reads its text from the dictionaries, ready for a second language.
+- The sign-in and sign-up pages, their form checks and the account menu read their text from the dictionaries; a failed sign-in is worded from the error's code.
 
 ## [1.2.0] - 2026-12-10
 

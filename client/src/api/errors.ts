@@ -70,12 +70,12 @@ export class ApiError extends Error {
     this.retryAfter = retryAfter
   }
 
+  /** Worded for the user by `describeError`, from its slug. */
   static network(cause: unknown): ApiError {
     const err = new ApiError({
       type: "network",
-      title: "Can't reach the server",
+      title: "Network error",
       status: 0,
-      detail: "Check your connection and try again.",
     })
     err.cause = cause
     return err
