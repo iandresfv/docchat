@@ -5,12 +5,18 @@ export type Locale = (typeof LOCALES)[number]
 /** "system" follows the browser's languages until the user picks one. */
 export type LanguagePreference = "system" | Locale
 
-/**
- * The locales the app offers. Spanish joins once every screen reads its text from the
- * dictionaries; until then every preference resolves to English. `public/boot.js` keeps the
- * same list.
- */
-export const OFFERED: readonly Locale[] = ["en"]
+/** The locales the app offers. `public/boot.js` keeps the same list. */
+export const OFFERED: readonly Locale[] = LOCALES
+
+/** Each language's name in itself, as a language picker shows it. */
+export const LANGUAGE_NAMES: Record<Locale, string> = {
+  en: "English",
+  es: "Español",
+}
+
+export function isLocale(value: string | null): value is Locale {
+  return LOCALES.some((locale) => locale === value)
+}
 
 /** The tag `Intl` formats with: Spanish follows Chile's conventions (`9 dic`, `1,5 MB`). */
 export const INTL_TAG: Record<Locale, string> = { en: "en", es: "es-CL" }

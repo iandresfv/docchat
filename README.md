@@ -51,6 +51,8 @@ retrieval-augmented generation setup performs best.
   nDCG) and an LLM judge for faithfulness and relevancy
 - **Accessible and responsive** — WCAG 2.2 AA targets, axe-checked; three panes
   on desktop, sheets on tablets, tabs on phones; light and dark
+- **English and Spanish** — the interface follows the browser's language until
+  one is chosen; answers follow the language of each question
 
 ## Architecture
 

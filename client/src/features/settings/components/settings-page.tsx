@@ -39,6 +39,11 @@ import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
 import { Switch } from "@/components/ui/switch"
 import { deleteAccount, signOut } from "@/features/auth/session"
+import {
+  LANGUAGE_NAMES,
+  type LanguagePreference,
+  LOCALES,
+} from "@/i18n/locales"
 import { useLocale, useT } from "@/i18n/use-t"
 import { formatCost, formatTokens } from "@/lib/format"
 import { useBreadcrumbs } from "@/stores/breadcrumbs"
@@ -116,8 +121,33 @@ function AppearanceSection() {
   const t = useT()
   const theme = usePreferences((s) => s.theme)
   const setTheme = usePreferences((s) => s.setTheme)
+  const language = usePreferences((s) => s.language)
+  const setLanguage = usePreferences((s) => s.setLanguage)
   return (
     <Section title={t.settings.appearance}>
+      <Row label={t.settings.language} hint={t.settings.languageHint}>
+        <RadioGroup
+          aria-label={t.settings.language}
+          value={language}
+          onValueChange={(value) => setLanguage(value as LanguagePreference)}
+          className="flex gap-4"
+        >
+          <label className="flex items-center gap-2 text-sm">
+            <RadioGroupItem value="system" />
+            {t.theme.system}
+          </label>
+          {LOCALES.map((option) => (
+            <label
+              key={option}
+              lang={option}
+              className="flex items-center gap-2 text-sm"
+            >
+              <RadioGroupItem value={option} />
+              {LANGUAGE_NAMES[option]}
+            </label>
+          ))}
+        </RadioGroup>
+      </Row>
       <Row label={t.settings.theme} hint={t.settings.themeHint}>
         <RadioGroup
           aria-label={t.settings.theme}

@@ -193,6 +193,8 @@ export const es: Messages = {
     appearance: "Apariencia",
     theme: "Tema",
     themeHint: "Sistema sigue la configuración de tu sistema operativo.",
+    language: "Idioma",
+    languageHint: "Sistema sigue el idioma de tu navegador.",
     chat: "Chat",
     streamAnswers: "Mostrar la respuesta mientras se escribe",
     streamHint:
