@@ -70,6 +70,7 @@ async def test_a_pdf_without_text_ends_failed_with_the_reason(
 
     assert detail["status"] == "failed"
     assert detail["error"].startswith("The PDF has no text layer")
+    assert (detail["error_code"], detail["error_params"]) == ("pdf-without-text", None)
 
 
 async def test_upload_rejects_what_is_not_an_acceptable_pdf(

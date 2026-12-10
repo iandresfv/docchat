@@ -105,6 +105,7 @@ def test_gives_up_after_three_retries_and_records_the_failure(
     assert row is not None
     assert row.status == PdfStatus.FAILED
     assert row.error == FAILED_ON_OUR_SIDE  # the provider's message is for the log
+    assert (row.error_code, row.error_params) == ("ingestion-failed", None)
     failed = [log for log in logs if log["event"] == "ingestion.failed"]
     assert [log["error"] for log in failed] == ["UpstreamUnavailable: Pinecone is busy."]
 
@@ -127,6 +128,7 @@ def test_a_pdf_without_text_fails_at_once_with_a_readable_reason(
     row = pdf_row(database_url, pdf_id)
     assert row is not None and row.status == PdfStatus.FAILED
     assert row.error == "The PDF has no text layer; scanned documents are not supported."
+    assert row.error_code == "pdf-without-text"
 
 
 def test_a_pdf_deleted_before_its_turn_is_skipped(

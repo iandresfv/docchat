@@ -33,6 +33,7 @@ export function toPdf(row: MockPdf): Pdf {
       ...base,
       status: "failed",
       error: "The PDF has no text layer; scanned documents are not supported.",
+      error_code: "pdf-without-text",
       conversation_count,
     }
   }
@@ -196,6 +197,8 @@ export const pdfHandlers = [
       page_count: null,
       chunk_count: null,
       error: null,
+      error_code: null,
+      error_params: null,
       created_at: now(),
       ingested_at: null,
       final_status:

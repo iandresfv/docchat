@@ -5,6 +5,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ### Added
 - Error responses carry a `code` naming the exact reason, such as `too-many-pages`, and `params` with the numbers in the message, so a client can word the error in its own language. `type`, `title` and `detail` are unchanged.
+- A failed PDF also carries `error_code` and `error_params`, so the library can say why in the reader's language. PDFs that failed earlier get theirs from their message (migration `0005`).
 
 ## [1.2.0] - 2026-12-10
 

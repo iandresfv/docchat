@@ -126,6 +126,9 @@ class Pdf(Base):
         _enum(PdfStatus, "pdf_status"), default=PdfStatus.PENDING
     )
     error: Mapped[str | None]
+    # The reason in `error` as an `ErrorCode`, with its numbers: a client words it from these.
+    error_code: Mapped[str | None]
+    error_params: Mapped[dict[str, Any] | None]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now(), onupdate=func.now())
     ingested_at: Mapped[datetime | None]

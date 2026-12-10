@@ -63,6 +63,7 @@ export type ErrorCode =
   | "pdf-not-ready"
   | "link-invalid"
   | "link-expired"
+  | "ingestion-failed"
 
 /** The numbers and names a problem's `detail` mentions, by name. */
 export type ErrorParams = Record<string, number | string>
@@ -75,6 +76,9 @@ export interface Pdf {
   chunk_count: number | null
   status: PdfStatus
   error: string | null
+  /** `error` as a code; null for a reason stored before codes existed. */
+  error_code: ErrorCode | null
+  error_params: ErrorParams | null
   created_at: Timestamp
   ingested_at: Timestamp | null
   conversation_count?: number
