@@ -1,22 +1,27 @@
 import { z } from "zod"
 
-const email = z.email("Enter a valid email address.")
+import type { Messages } from "@/i18n/messages"
 
-export const signinSchema = z.object({
-  email,
-  password: z.string().min(1, "Enter your password."),
-})
-
-export const signupSchema = z
-  .object({
-    email,
-    password: z.string().min(10, "Use at least 10 characters."),
-    confirmPassword: z.string(),
+/** The schemas are built per language: their messages are what the form shows. */
+export function signinSchema(t: Messages) {
+  return z.object({
+    email: z.email(t.auth.invalidEmail),
+    password: z.string().min(1, t.auth.passwordRequired),
   })
-  .refine((v) => v.password === v.confirmPassword, {
-    path: ["confirmPassword"],
-    message: "Passwords don't match.",
-  })
+}
 
-export type SigninValues = z.infer<typeof signinSchema>
-export type SignupValues = z.infer<typeof signupSchema>
+export function signupSchema(t: Messages) {
+  return z
+    .object({
+      email: z.email(t.auth.invalidEmail),
+      password: z.string().min(10, t.auth.passwordTooShort),
+      confirmPassword: z.string(),
+    })
+    .refine((v) => v.password === v.confirmPassword, {
+      path: ["confirmPassword"],
+      message: t.auth.passwordsDiffer,
+    })
+}
+
+export type SigninValues = z.infer<ReturnType<typeof signinSchema>>
+export type SignupValues = z.infer<ReturnType<typeof signupSchema>>

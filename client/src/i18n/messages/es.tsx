@@ -2,7 +2,7 @@ import type { TitledSlug } from "@/api/errors"
 import type { ErrorCode, ErrorParams } from "@/api/types"
 
 import { count, megabytes, param, wait } from "../numbers"
-import type { Messages } from "./en"
+import type { Messages, SupportLinks } from "./en"
 
 type Worded = Record<ErrorCode, (params: ErrorParams) => string>
 
@@ -120,6 +120,73 @@ export const es: Messages = {
     tooLarge: "El archivo pesa más de 20 MB",
     notPdf: "Solo se aceptan archivos PDF",
     limited: "Llegaste al límite de subidas, vuelve a intentarlo más tarde",
+  },
+  auth: {
+    signin: {
+      title: "Iniciar sesión",
+      description: "Hola de nuevo. Inicia sesión para ver tus documentos.",
+      submit: "Iniciar sesión",
+      switchText: "¿No tienes una cuenta?",
+      switchLink: "Crear cuenta",
+    },
+    signup: {
+      title: "Crear una cuenta",
+      description: "Sube PDF y hazles preguntas con respuestas citadas.",
+      submit: "Crear cuenta",
+      switchText: "¿Ya tienes una cuenta?",
+      switchLink: "Iniciar sesión",
+    },
+    providersOnly:
+      "Usa tu cuenta de Google o de GitHub. No necesitas contraseña.",
+    loadingMethods: "Cargando las formas de iniciar sesión",
+    or: "o",
+    continueWith: (provider: string) => `Continuar con ${provider}`,
+    email: "Correo",
+    emailPlaceholder: "tu@ejemplo.com",
+    password: "Contraseña",
+    confirmPassword: "Confirma la contraseña",
+    showPassword: "Mostrar la contraseña",
+    hidePassword: "Ocultar la contraseña",
+    invalidEmail: "Ingresa un correo válido.",
+    passwordRequired: "Ingresa tu contraseña.",
+    passwordTooShort: "Usa al menos 10 caracteres.",
+    passwordsDiffer: "Las contraseñas no coinciden.",
+    invalidCredentials: "El correo o la contraseña no son correctos.",
+    emailTaken: "Ya existe una cuenta con este correo.",
+    signinFailed: "No pudimos iniciar tu sesión. Vuelve a intentarlo.",
+    signupFailed: "No pudimos crear tu cuenta. Vuelve a intentarlo.",
+    tooManyAttempts: (seconds: number) =>
+      `Demasiados intentos, vuelve a intentarlo en ${seconds} s`,
+    providerErrors: {
+      cancelled: "Se canceló el inicio de sesión.",
+      "email-not-verified":
+        "Esa cuenta no tiene un correo verificado. Verifícalo con el proveedor y vuelve a intentarlo.",
+      "email-in-use":
+        "Ese correo ya tiene una cuenta que inicia sesión con contraseña.",
+      "rate-limited":
+        "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
+    },
+    why: (privacy) => (
+      <>
+        DocChat es gratis y cada respuesta la pago de mi bolsillo. Iniciar
+        sesión me permite poner límites diarios justos para que nadie se acabe
+        el presupuesto de IA. Tus datos solo se usan para que la app funcione:
+        nunca se venden ni se usan para publicidad. Más en {privacy}.
+      </>
+    ),
+    privacy: "Privacidad",
+    mockHint: "API simulada · inicia sesión con",
+    coffeeQuestion: "¿DocChat te salvó de leer 200 páginas?",
+    codeLine: (l: SupportLinks) => (
+      <>
+        ¿Te gustó el código? Está todo {l.github("en GitHub")}, y los{" "}
+        {l.sponsors("sponsors")} lo mantienen {l.ending("vivo", "🌚")}
+      </>
+    ),
+    accountMenu: "Menú de la cuenta",
+    signOut: "Cerrar sesión",
+    sessionExpired: "Tu sesión expiró",
+    accountDeleted: "Tu cuenta se eliminó",
   },
   shell: {
     primaryNav: "Principal",

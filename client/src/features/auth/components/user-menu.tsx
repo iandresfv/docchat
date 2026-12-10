@@ -16,12 +16,14 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar"
+import { useT } from "@/i18n/use-t"
 import { useSession } from "@/stores/session"
 
 import { signOut } from "../session"
 
 export function UserMenu() {
   const user = useSession((s) => s.user)
+  const t = useT()
   if (!user) return null
   const displayName = user.name ?? user.email
   const initial = displayName.charAt(0).toUpperCase()
@@ -31,7 +33,9 @@ export function UserMenu() {
       <SidebarMenuItem>
         <DropdownMenu>
           <DropdownMenuTrigger
-            render={<SidebarMenuButton size="lg" aria-label="Account menu" />}
+            render={
+              <SidebarMenuButton size="lg" aria-label={t.auth.accountMenu} />
+            }
           >
             <Avatar className="size-8 rounded-lg">
               {user.avatar_url && (
@@ -62,11 +66,11 @@ export function UserMenu() {
             <DropdownMenuSeparator />
             <DropdownMenuItem render={<Link to="/settings" />}>
               <Settings />
-              Settings
+              {t.nav.settings}
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => void signOut()}>
               <LogOut />
-              Sign out
+              {t.auth.signOut}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
