@@ -10,7 +10,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { useLocale } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 import { formatBytes, formatRelative } from "@/lib/format"
 
 import { PdfActionsMenu } from "./pdf-actions-menu"
@@ -26,18 +26,21 @@ export function PdfTable({
   onRetry: (pdf: Pdf) => void
 }) {
   const locale = useLocale()
+  const t = useT().library.columns
   return (
     <div className="overflow-hidden rounded-xl border bg-card">
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="pl-4">Name</TableHead>
-            <TableHead>Status</TableHead>
-            <TableHead className="text-right max-sm:hidden">Pages</TableHead>
-            <TableHead className="text-right max-sm:hidden">Size</TableHead>
-            <TableHead className="max-md:hidden">Created</TableHead>
+            <TableHead className="pl-4">{t.name}</TableHead>
+            <TableHead>{t.status}</TableHead>
+            <TableHead className="text-right max-sm:hidden">
+              {t.pages}
+            </TableHead>
+            <TableHead className="text-right max-sm:hidden">{t.size}</TableHead>
+            <TableHead className="max-md:hidden">{t.created}</TableHead>
             <TableHead className="w-10">
-              <span className="sr-only">Actions</span>
+              <span className="sr-only">{t.actions}</span>
             </TableHead>
           </TableRow>
         </TableHeader>

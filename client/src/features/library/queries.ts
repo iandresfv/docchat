@@ -5,6 +5,8 @@ import { toast } from "sonner"
 import { pdfsApi } from "@/api/endpoints/pdfs"
 import type { ApiError } from "@/api/errors"
 import type { Page, Pdf } from "@/api/types"
+import { messages } from "@/i18n/messages"
+import { currentLocale } from "@/i18n/use-t"
 
 export const pdfKeys = {
   all: ["pdfs"] as const,
@@ -43,7 +45,7 @@ export function useDeletePdf() {
           : page
       )
       queryClient.removeQueries({ queryKey: pdfKeys.detail(pdf.id) })
-      toast.success("Deleted")
+      toast.success(messages[currentLocale()].library.deleted)
     },
   })
 }

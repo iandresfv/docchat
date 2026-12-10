@@ -1,4 +1,5 @@
 import { type ApiError, describeError } from "@/api/errors"
+import type { ErrorCode, ErrorParams, Pdf } from "@/api/types"
 import type { Locale } from "@/i18n/locales"
 import { messages } from "@/i18n/messages"
 
@@ -23,6 +24,23 @@ export function uploadErrorMessage(error: ApiError, locale: Locale): string {
   const text = describeError(error, locale)
   if (error.status < 500 && text.detail) return text.detail
   return fixedReason(error.status, locale) ?? text.detail ?? text.title
+}
+
+/**
+ * Why a PDF failed to ingest, in `locale`: worded from its `error_code` when it has one; the
+ * stored English otherwise, which other languages replace with a general sentence.
+ */
+export function ingestionFailure(
+  pdf: Pick<Pdf, "error" | "error_code" | "error_params">,
+  locale: Locale
+): string | null {
+  const t = messages[locale]
+  const worded: Partial<Record<ErrorCode, (p: ErrorParams) => string>> =
+    t.errors.code
+  const word = pdf.error_code ? worded[pdf.error_code] : undefined
+  if (word) return word(pdf.error_params ?? {})
+  if (!pdf.error) return null
+  return locale === "en" ? pdf.error : t.library.failedGeneric
 }
 
 export function validatePdfFile(file: File, locale: Locale): string | null {

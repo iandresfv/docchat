@@ -4,6 +4,7 @@ import type { TitledSlug } from "@/api/errors"
 import type { ErrorCode, ErrorParams } from "@/api/types"
 
 import { count, megabytes, param, wait } from "../numbers"
+import { plural } from "../plural"
 
 type Worded = Record<ErrorCode, (params: ErrorParams) => string>
 
@@ -232,6 +233,69 @@ export const en = {
     deleteDescription:
       "Every document, conversation and score in it is deleted, and you are signed out everywhere. This cannot be undone.",
     shortcutsHint: "Press ? anywhere to see these.",
+  },
+  library: {
+    documents: (n: number) =>
+      `${n} ${plural("en", n, { one: "document", other: "documents" })}`,
+    view: "View",
+    gridView: "Grid view",
+    tableView: "Table view",
+    upload: "Upload PDF",
+    loadFailed: "Couldn't load your documents.",
+    emptyTitle: "No documents yet",
+    emptyDescription: "Upload a PDF to start asking questions about it.",
+    isReady: (name: string) => `${name} is ready`,
+    columns: {
+      name: "Name",
+      status: "Status",
+      pages: "Pages",
+      size: "Size",
+      created: "Created",
+      actions: "Actions",
+    },
+    /** Shown with `capitalize`, so they stay lower case here. */
+    status: {
+      pending: "pending",
+      processing: "processing",
+      ready: "ready",
+      failed: "failed",
+    },
+    pages: (n: number) =>
+      `${n} ${plural("en", n, { one: "page", other: "pages" })}`,
+    conversations: (n: number) =>
+      `${n} ${plural("en", n, { one: "conversation", other: "conversations" })}`,
+    created: (when: string) => `created ${when}`,
+    /** A failed PDF whose reason came without a code, in a language other than the API's. */
+    failedGeneric: "This PDF could not be indexed.",
+    actionsFor: (name: string) => `Actions for ${name}`,
+    retryIngestion: "Retry ingestion",
+    delete: "Delete",
+    deleteTitle: "Delete document?",
+    deleteDescription: (name: string, conversations?: number) =>
+      `Delete “${name}” and its ${
+        conversations === undefined
+          ? "conversations"
+          : `${conversations} ${plural("en", conversations, { one: "conversation", other: "conversations" })}`
+      }? This cannot be undone.`,
+    deleted: "Deleted",
+    uploadDialog: {
+      title: "Upload PDF",
+      retry: (name: string) => `Re-upload “${name}” to retry ingestion.`,
+      description: "Add a document to ask questions about it.",
+      drop: "Drop a PDF here or",
+      choose: "Choose file",
+      limits: "PDF only · up to 20 MB · up to 200 pages",
+      file: "PDF file",
+      removeFile: "Remove file",
+      uploading: "Uploading",
+      ready: (pages: number) => `Ready — ${pages} pages indexed.`,
+      failed: (reason: string | null) =>
+        reason ? `Ingestion failed: ${reason}` : "Ingestion failed.",
+      processing: "Processing… you can close this dialog, ingestion continues.",
+      done: "Done",
+      open: "Open document",
+      submit: "Upload",
+    },
   },
   common: {
     retry: "Retry",

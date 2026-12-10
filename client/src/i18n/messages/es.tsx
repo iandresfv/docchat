@@ -2,6 +2,7 @@ import type { TitledSlug } from "@/api/errors"
 import type { ErrorCode, ErrorParams } from "@/api/types"
 
 import { count, megabytes, param, wait } from "../numbers"
+import { plural } from "../plural"
 import type { Messages, SupportLinks } from "./en"
 
 type Worded = Record<ErrorCode, (params: ErrorParams) => string>
@@ -223,6 +224,72 @@ export const es: Messages = {
     deleteDescription:
       "Se borran todos sus documentos, conversaciones y puntajes, y se cierra tu sesión en todos los dispositivos. No se puede deshacer.",
     shortcutsHint: "Presiona ? en cualquier parte para verlos.",
+  },
+  library: {
+    documents: (n) =>
+      `${n} ${plural("es", n, { one: "documento", other: "documentos" })}`,
+    view: "Vista",
+    gridView: "Vista de cuadrícula",
+    tableView: "Vista de tabla",
+    upload: "Subir PDF",
+    loadFailed: "No se pudieron cargar tus documentos.",
+    emptyTitle: "Todavía no hay documentos",
+    emptyDescription: "Sube un PDF para empezar a hacerle preguntas.",
+    isReady: (name) => `${name} está listo`,
+    columns: {
+      name: "Nombre",
+      status: "Estado",
+      pages: "Páginas",
+      size: "Tamaño",
+      created: "Creado",
+      actions: "Acciones",
+    },
+    status: {
+      pending: "pendiente",
+      processing: "procesando",
+      ready: "listo",
+      failed: "falló",
+    },
+    pages: (n) =>
+      `${n} ${plural("es", n, { one: "página", other: "páginas" })}`,
+    conversations: (n) =>
+      `${n} ${plural("es", n, { one: "conversación", other: "conversaciones" })}`,
+    created: (when) => `creado ${when}`,
+    failedGeneric: "Este PDF no se pudo indexar.",
+    actionsFor: (name) => `Acciones de ${name}`,
+    retryIngestion: "Reintentar la indexación",
+    delete: "Eliminar",
+    deleteTitle: "¿Eliminar el documento?",
+    deleteDescription: (name, conversations) =>
+      `¿Eliminar “${name}” y ${
+        conversations === undefined
+          ? "sus conversaciones"
+          : plural("es", conversations, {
+              one: "su conversación",
+              other: `sus ${conversations} conversaciones`,
+            })
+      }? No se puede deshacer.`,
+    deleted: "Documento eliminado",
+    uploadDialog: {
+      title: "Subir PDF",
+      retry: (name) =>
+        `Vuelve a subir “${name}” para reintentar la indexación.`,
+      description: "Agrega un documento para hacerle preguntas.",
+      drop: "Suelta un PDF aquí o",
+      choose: "Elige un archivo",
+      limits: "Solo PDF · hasta 20 MB · hasta 200 páginas",
+      file: "Archivo PDF",
+      removeFile: "Quitar el archivo",
+      uploading: "Subiendo",
+      ready: (pages) => `Listo: ${pages} páginas indexadas.`,
+      failed: (reason) =>
+        reason ? `La indexación falló: ${reason}` : "La indexación falló.",
+      processing:
+        "Procesando… puedes cerrar esta ventana, la indexación sigue.",
+      done: "Listo",
+      open: "Abrir el documento",
+      submit: "Subir",
+    },
   },
   common: {
     retry: "Reintentar",

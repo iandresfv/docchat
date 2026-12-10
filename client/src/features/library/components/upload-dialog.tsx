@@ -18,11 +18,15 @@ import {
   ProgressValue,
 } from "@/components/ui/progress"
 import { Spinner } from "@/components/ui/spinner"
-import { useLocale } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 import { formatBytes } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
-import { uploadErrorMessage, validatePdfFile } from "../limits"
+import {
+  ingestionFailure,
+  uploadErrorMessage,
+  validatePdfFile,
+} from "../limits"
 import { usePdfs, useUploadPdf } from "../queries"
 
 interface Props {
@@ -40,6 +44,8 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
   const inputId = useId()
   const { state, upload, reset } = useUploadPdf()
   const locale = useLocale()
+  const t = useT()
+  const u = t.library.uploadDialog
   const { data } = usePdfs()
 
   // After upload, the PDF's live status comes from the polled library list.
@@ -85,11 +91,9 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Upload PDF</DialogTitle>
+          <DialogTitle>{u.title}</DialogTitle>
           <DialogDescription>
-            {retryName
-              ? `Re-upload “${retryName}” to retry ingestion.`
-              : "Add a document to ask questions about it."}
+            {retryName ? u.retry(retryName) : u.description}
           </DialogDescription>
         </DialogHeader>
 
@@ -108,7 +112,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
           >
             <Upload className="size-6 text-muted-foreground" aria-hidden />
             <p>
-              Drop a PDF here or{" "}
+              {u.drop}{" "}
               <Button
                 variant="outline"
                 size="sm"
@@ -116,12 +120,10 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
                 disabled={busy}
                 onClick={() => inputRef.current?.click()}
               >
-                Choose file
+                {u.choose}
               </Button>
             </p>
-            <p className="text-xs text-muted-foreground">
-              PDF only · up to 20 MB · up to 200 pages
-            </p>
+            <p className="text-xs text-muted-foreground">{u.limits}</p>
             <input
               ref={inputRef}
               id={inputId}
@@ -129,7 +131,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
               accept="application/pdf,.pdf"
               className="sr-only"
               tabIndex={-1}
-              aria-label="PDF file"
+              aria-label={u.file}
               onChange={(e) => choose(e.target.files?.[0])}
             />
           </div>
@@ -153,7 +155,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Remove file"
+                aria-label={u.removeFile}
                 onClick={clear}
               >
                 <X />
@@ -164,7 +166,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
 
         {state.phase === "uploading" && (
           <Progress value={Math.round(state.progress * 100)}>
-            <ProgressLabel>Uploading</ProgressLabel>
+            <ProgressLabel>{u.uploading}</ProgressLabel>
             <ProgressValue />
           </Progress>
         )}
@@ -174,17 +176,17 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
             {uploaded.status === "ready" ? (
               <>
                 <CircleCheck className="size-4 text-success" aria-hidden />
-                Ready — {uploaded.page_count} pages indexed.
+                {u.ready(uploaded.page_count ?? 0)}
               </>
             ) : uploaded.status === "failed" ? (
               <>
                 <CircleAlert className="size-4 text-destructive" aria-hidden />
-                Ingestion failed{uploaded.error ? `: ${uploaded.error}` : "."}
+                {u.failed(ingestionFailure(uploaded, locale))}
               </>
             ) : (
               <>
                 <Spinner className="text-muted-foreground" />
-                Processing… you can close this dialog, ingestion continues.
+                {u.processing}
               </>
             )}
           </div>
@@ -201,14 +203,14 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
           {uploaded ? (
             <>
               <Button variant="outline" onClick={() => handleOpenChange(false)}>
-                Done
+                {u.done}
               </Button>
               {uploaded.status === "ready" && (
                 <Button
                   render={<Link to={`/documents/${uploaded.id}`} />}
                   nativeButton={false}
                 >
-                  Open document
+                  {u.open}
                 </Button>
               )}
             </>
@@ -219,7 +221,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
                 disabled={busy}
                 onClick={() => handleOpenChange(false)}
               >
-                Cancel
+                {t.common.cancel}
               </Button>
               <Button
                 disabled={!file || !!localError || busy}
@@ -228,7 +230,7 @@ export function UploadDialog({ open, onOpenChange, retryName }: Props) {
                 }}
               >
                 {busy && <Spinner />}
-                Upload
+                {u.submit}
               </Button>
             </>
           )}

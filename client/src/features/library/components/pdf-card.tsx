@@ -2,10 +2,11 @@ import { FileText } from "lucide-react"
 import { Link } from "react-router"
 
 import type { Pdf } from "@/api/types"
-import { useLocale } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 import { formatRelative } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
+import { ingestionFailure } from "../limits"
 import { PdfActionsMenu } from "./pdf-actions-menu"
 import { pdfMetaLine } from "./pdf-meta"
 import { StatusBadge } from "./status-badge"
@@ -23,6 +24,8 @@ interface Props {
 export function PdfCard({ pdf, onDelete, onRetry }: Props) {
   const ready = pdf.status === "ready"
   const locale = useLocale()
+  const t = useT().library
+  const failure = pdf.status === "failed" ? ingestionFailure(pdf, locale) : null
 
   return (
     <article
@@ -56,15 +59,15 @@ export function PdfCard({ pdf, onDelete, onRetry }: Props) {
           <PdfActionsMenu pdf={pdf} onDelete={onDelete} onRetry={onRetry} />
         </div>
       </div>
-      {pdf.status === "failed" && pdf.error && (
-        <p className="line-clamp-2 text-xs text-destructive" title={pdf.error}>
-          {pdf.error}
+      {failure && (
+        <p className="line-clamp-2 text-xs text-destructive" title={failure}>
+          {failure}
         </p>
       )}
       <div className="mt-auto flex items-center justify-between gap-2">
         <StatusBadge status={pdf.status} />
         <span className="text-xs text-muted-foreground">
-          created {formatRelative(pdf.created_at, locale)}
+          {t.created(formatRelative(pdf.created_at, locale))}
         </span>
       </div>
     </article>

@@ -1,6 +1,7 @@
 import type { PdfStatus } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
 import { Spinner } from "@/components/ui/spinner"
+import { useT } from "@/i18n/use-t"
 
 const variants = {
   pending: "muted",
@@ -11,10 +12,11 @@ const variants = {
 
 /** Ingestion status; always text, never colour alone. */
 export function StatusBadge({ status }: { status: PdfStatus }) {
+  const t = useT().library
   return (
     <Badge variant={variants[status]} className="capitalize">
       {status === "processing" && <Spinner data-icon="inline-start" />}
-      {status}
+      {t.status[status]}
     </Badge>
   )
 }
