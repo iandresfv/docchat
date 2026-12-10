@@ -65,6 +65,7 @@ async def test_the_bucket_refuses_a_burst_per_client_with_retry_after(
     assert 429 in statuses and (refused.status_code, slug(refused)) == (429, "rate-limited")
     assert refused.headers["content-type"] == "application/problem+json"
     assert int(refused.headers["retry-after"]) >= 1
+    assert refused.json()["code"] == "too-many-requests"
     assert (await client.get("/api/v1/usage/me", headers=bob.headers)).status_code == 200
     assert (await client.get("/health")).status_code == 200  # outside /api: never limited
 
@@ -79,6 +80,10 @@ async def test_past_the_daily_token_budget_questions_wait_for_tomorrow(
 
     assert (response.status_code, slug(response)) == (429, "budget-exceeded")
     assert 0 < int(response.headers["retry-after"]) <= 86_400
+    assert (response.json()["code"], response.json()["params"]) == (
+        "daily-tokens-spent",
+        {"limit": 1},
+    )
 
 
 async def test_past_the_monthly_cap_nobody_asks(
@@ -90,6 +95,7 @@ async def test_past_the_monthly_cap_nobody_asks(
     response = await ask(client, ana, conversation_id, "second")
 
     assert (response.status_code, slug(response)) == (429, "budget-exceeded")
+    assert response.json()["code"] == "monthly-budget-spent"
 
 
 async def test_metrics_count_requests_tokens_and_cost(

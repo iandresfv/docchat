@@ -1,6 +1,6 @@
 import { delay, HttpResponse } from "msw"
 
-import type { User } from "@/api/types"
+import type { ErrorCode, ErrorParams, User } from "@/api/types"
 
 import { db } from "./db"
 
@@ -21,6 +21,9 @@ export function problem(
   extra?: {
     errors?: { loc: string[]; msg: string }[]
     headers?: Record<string, string>
+    /** As the API sends them on problems written for the user. */
+    code?: ErrorCode
+    params?: ErrorParams
   }
 ) {
   return HttpResponse.json(
@@ -31,6 +34,8 @@ export function problem(
       detail,
       requestId: crypto.randomUUID().slice(0, 8),
       ...(extra?.errors ? { errors: extra.errors } : {}),
+      ...(extra?.code ? { code: extra.code } : {}),
+      ...(extra?.params ? { params: extra.params } : {}),
     },
     {
       status,

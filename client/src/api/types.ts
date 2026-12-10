@@ -37,6 +37,36 @@ export interface AuthResponse extends AccessToken {
 
 export type PdfStatus = "pending" | "processing" | "ready" | "failed"
 
+/** The exact reason of a problem written for the user (`Problem.code`). */
+export type ErrorCode =
+  | "invalid-credentials"
+  | "email-taken"
+  | "too-many-attempts"
+  | "too-many-messages"
+  | "too-many-uploads"
+  | "too-many-requests"
+  | "conversation-full"
+  | "daily-tokens-spent"
+  | "monthly-budget-spent"
+  | "file-too-large"
+  | "not-a-pdf"
+  | "too-many-pages"
+  | "pdf-unreadable"
+  | "pdf-without-text"
+  | "pdf-encrypted"
+  | "storage-full"
+  | "daily-pages-spent"
+  | "deployment-pages-spent"
+  | "uploads-paused"
+  | "model-unavailable"
+  | "answer-in-progress"
+  | "pdf-not-ready"
+  | "link-invalid"
+  | "link-expired"
+
+/** The numbers and names a problem's `detail` mentions, by name. */
+export type ErrorParams = Record<string, number | string>
+
 export interface Pdf {
   id: Uuid
   name: string

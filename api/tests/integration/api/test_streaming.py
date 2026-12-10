@@ -176,6 +176,7 @@ async def test_an_upstream_failure_before_any_token_sends_an_error_and_keeps_not
     assert [name for _, name, _ in events] == ["message_start", "sources", "error"]
     assert events[-1][2]["status"] == 503
     assert events[-1][2]["type"].endswith("/upstream-unavailable")
+    assert events[-1][2]["code"] == "model-unavailable"
     assert await stored(database, conversation_id) == []
 
 

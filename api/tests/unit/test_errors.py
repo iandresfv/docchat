@@ -7,10 +7,12 @@ from docchat.core.errors import (
     AppError,
     BudgetExceeded,
     Conflict,
+    ErrorCode,
     Forbidden,
     NotFound,
     PayloadTooLarge,
     PdfNotReady,
+    PdfTooLarge,
     RateLimited,
     Unauthorized,
     UnsupportedMediaType,
@@ -105,6 +107,34 @@ async def test_app_error_detail_and_headers_reach_the_client(client: httpx.Async
 
     assert not_found.json()["detail"] == "pdf 42 does not exist"
     assert rate_limited.headers["Retry-After"] == "30"
+
+
+async def test_a_problem_written_for_the_user_names_its_code_and_numbers(
+    app: FastAPI, client: httpx.AsyncClient
+) -> None:
+    @app.get("/too-many-pages")
+    async def too_many_pages() -> None:
+        raise PdfTooLarge(250, 200)
+
+    response = await client.get("/too-many-pages")
+    rate_limited = await client.get("/raise/rate-limited")
+
+    problem = response.json()
+    assert problem["type"].endswith("/validation-error")
+    assert problem["detail"] == "The PDF has 250 pages; the limit is 200."
+    assert (problem["code"], problem["params"]) == ("too-many-pages", {"pages": 250, "limit": 200})
+    assert rate_limited.json()["params"] == {"retryAfter": 30}
+    assert "code" not in rate_limited.json()
+
+
+async def test_a_problem_without_a_code_has_neither_member(client: httpx.AsyncClient) -> None:
+    problem = (await client.get("/raise/not-found")).json()
+
+    assert "code" not in problem and "params" not in problem
+
+
+def test_every_code_is_a_lowercase_slug() -> None:
+    assert all(code.value == code.value.lower() and " " not in code for code in ErrorCode)
 
 
 async def test_unexpected_error_is_an_internal_problem_without_details(app: FastAPI) -> None:

@@ -69,6 +69,7 @@ def create_app(settings: Settings | None = None, resources: Resources | None = N
     app.add_middleware(
         BodySizeLimitMiddleware,
         max_bytes=settings.max_upload_bytes + MULTIPART_HEADROOM_BYTES,
+        file_limit=settings.max_upload_bytes,
     )
     bucket = TokenBucket(
         resources.redis,

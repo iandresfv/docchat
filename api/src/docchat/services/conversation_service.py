@@ -8,7 +8,7 @@ from dataclasses import dataclass
 import structlog
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from docchat.core.errors import InvalidField, NotFound, PdfNotReady
+from docchat.core.errors import ErrorCode, InvalidField, NotFound, PdfNotReady
 from docchat.core.settings import Settings
 from docchat.db.models import Conversation, PdfStatus
 from docchat.db.repositories.conversations import ConversationRepository, ConversationStats
@@ -59,7 +59,11 @@ class ConversationService:
         if pdf is None:
             raise NotFound(f"PDF {pdf_id} does not exist.")
         if pdf.status != PdfStatus.READY:
-            raise PdfNotReady(f"PDF {pdf_id} is {pdf.status}: wait until it is ready.")
+            raise PdfNotReady(
+                f"PDF {pdf_id} is {pdf.status}: wait until it is ready.",
+                code=ErrorCode.PDF_NOT_READY,
+                params={"status": pdf.status},
+            )
         chosen = await self._arms(components)
         if title is None:
             title = f"Conversation {await self._conversations.count_for_pdf(pdf_id) + 1}"

@@ -2,6 +2,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from docchat.core.errors import ErrorCode
+
 
 class FieldError(BaseModel):
     loc: list[str | int]
@@ -18,6 +20,17 @@ class Problem(BaseModel):
     instance: str | None = None
     requestId: str | None = None
     errors: list[FieldError] | None = None
+    code: ErrorCode | None = Field(
+        None,
+        description="The exact reason, for a client to word the problem in its own language. "
+        "Only on problems written for the user.",
+    )
+    params: dict[str, int | str] | None = Field(
+        None,
+        description="The numbers and names in `detail`, by name: `limit`, `pages`, `used`, "
+        "`retryAfter` (seconds), `status`.",
+        examples=[{"pages": 250, "limit": 200}],
+    )
 
 
 def problems(*statuses: int) -> dict[int | str, dict[str, Any]]:

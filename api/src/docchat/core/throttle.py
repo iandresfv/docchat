@@ -11,7 +11,7 @@ from collections.abc import Sequence
 
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from docchat.core.errors import Unauthorized, problem_response
+from docchat.core.errors import ErrorCode, Unauthorized, problem_response
 from docchat.core.rate_limit import TokenBucket
 from docchat.core.security import decode_access_token
 from docchat.core.settings import Settings
@@ -43,6 +43,8 @@ class ThrottleMiddleware:
                 f"Too many requests: try again in {retry_after} s.",
                 instance=scope["path"],
                 headers={"Retry-After": str(retry_after)},
+                code=ErrorCode.TOO_MANY_REQUESTS,
+                params={"retryAfter": retry_after},
             )
             await response(scope, receive, send)
             return

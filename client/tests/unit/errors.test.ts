@@ -35,6 +35,25 @@ describe("toApiError", () => {
     const err = await toApiError(res)
     expect(err.retryAfter).toBe(30)
     expect(err.title).toBe("Too Many Requests")
+    expect(err.code).toBeUndefined()
+    expect(err.params).toEqual({})
+  })
+
+  it("keeps the problem's code and params", async () => {
+    const res = new Response(
+      JSON.stringify({
+        type: "https://github.com/iandresfv/docchat/errors/validation-error",
+        title: "Unprocessable Content",
+        status: 422,
+        detail: "The PDF has 250 pages; the limit is 200.",
+        code: "too-many-pages",
+        params: { pages: 250, limit: 200 },
+      }),
+      { status: 422, headers: { "Content-Type": "application/problem+json" } }
+    )
+    const err = await toApiError(res)
+    expect(err.code).toBe("too-many-pages")
+    expect(err.params).toEqual({ pages: 250, limit: 200 })
   })
 })
 

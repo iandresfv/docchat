@@ -24,6 +24,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from docchat.core.errors import (
     Conflict,
+    ErrorCode,
     NotFound,
     PdfNotReady,
     UpstreamUnavailable,
@@ -132,7 +133,11 @@ class ChatService:
         pdf = await self._pdfs.get_owned(user_id, conversation.pdf_id)
         if pdf is None or pdf.status != PdfStatus.READY:
             status = pdf.status if pdf else "gone"
-            raise PdfNotReady(f"PDF {conversation.pdf_id} is {status}: wait until it is ready.")
+            raise PdfNotReady(
+                f"PDF {conversation.pdf_id} is {status}: wait until it is ready.",
+                code=ErrorCode.PDF_NOT_READY,
+                params={"status": status},
+            )
         await self._budget.admit_question(user_id, messages_so_far=stats.message_count)
 
         seq = await self._messages.next_seq(conversation_id)
@@ -183,7 +188,7 @@ class ChatService:
         except UPSTREAM_ERRORS as exc:
             await self._forget(turn.question)
             logger.warning("chat.upstream_failed", error=f"{type(exc).__name__}: {exc}")
-            raise UpstreamUnavailable(UPSTREAM_DETAIL) from exc
+            raise UpstreamUnavailable(UPSTREAM_DETAIL, code=ErrorCode.MODEL_UNAVAILABLE) from exc
         except Exception:
             await self._forget(turn.question)
             raise
@@ -238,8 +243,16 @@ class ChatService:
             else:
                 logger.exception("chat.stream_failed")
             await self._keep_partial(turn, draft, started, "error")
-            status, slug = (503, "upstream-unavailable") if upstream else (500, "internal")
-            await emit("error", problem_body(status, slug, UPSTREAM_DETAIL if upstream else None))
+            if upstream:
+                error = problem_body(
+                    503,
+                    "upstream-unavailable",
+                    UPSTREAM_DETAIL,
+                    code=ErrorCode.MODEL_UNAVAILABLE,
+                )
+            else:
+                error = problem_body(500, "internal")
+            await emit("error", error)
             return
         answer = await self._save_answer(turn, draft, started, history_size=history_size)
         await emit("usage", draft.usage.as_dict())
@@ -282,7 +295,8 @@ class ChatService:
         except IntegrityError as exc:
             await self._session.rollback()
             raise Conflict(
-                "Another question in this conversation is being answered: wait for it."
+                "Another question in this conversation is being answered: wait for it.",
+                code=ErrorCode.ANSWER_IN_PROGRESS,
             ) from exc
         return question
 

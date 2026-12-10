@@ -23,7 +23,8 @@ export async function prepareTurn(request: Request, conversationId: string) {
         409,
         "pdf-not-ready",
         "PDF Not Ready",
-        "pdf is still processing"
+        "pdf is still processing",
+        { code: "pdf-not-ready", params: { status: "processing" } }
       ),
     }
   }
@@ -51,6 +52,8 @@ export async function prepareTurn(request: Request, conversationId: string) {
         "10 messages per minute",
         {
           headers: { "Retry-After": "15" },
+          code: "too-many-messages",
+          params: { retryAfter: 15 },
         }
       ),
     }
@@ -64,6 +67,8 @@ export async function prepareTurn(request: Request, conversationId: string) {
         "Resets at midnight UTC",
         {
           headers: { "Retry-After": "30" },
+          code: "daily-tokens-spent",
+          params: { limit: 300_000 },
         }
       ),
     }
@@ -74,7 +79,8 @@ export async function prepareTurn(request: Request, conversationId: string) {
         503,
         "upstream-unavailable",
         "Upstream Unavailable",
-        "The model provider did not respond"
+        "The model provider did not respond",
+        { code: "model-unavailable" }
       ),
     }
   }
@@ -190,6 +196,7 @@ function streamTurn(
               title: "Upstream Unavailable",
               status: 503,
               detail: "The model provider stopped responding",
+              code: "model-unavailable",
             })
             persistPartial("error")
             controller.close()
