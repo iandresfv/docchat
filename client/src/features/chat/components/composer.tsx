@@ -9,6 +9,7 @@ import {
 
 import { MAX_MESSAGE_CHARS } from "@/api/endpoints/messages"
 import { Button } from "@/components/ui/button"
+import { useT } from "@/i18n/use-t"
 import { cn } from "@/lib/utils"
 
 const COUNTER_FROM = 3500
@@ -45,6 +46,7 @@ export function Composer({
   disabled = false,
   notice,
 }: Props) {
+  const t = useT().chat.composer
   const textarea = useRef<HTMLTextAreaElement>(null)
   const stopButton = useRef<HTMLButtonElement>(null)
   const canSend =
@@ -97,7 +99,7 @@ export function Composer({
           )}
         >
           <label htmlFor="composer" className="sr-only">
-            Ask about this document
+            {t.label}
           </label>
           <textarea
             id="composer"
@@ -106,7 +108,7 @@ export function Composer({
             value={value}
             disabled={disabled}
             maxLength={MAX_MESSAGE_CHARS}
-            placeholder="Ask about this document…"
+            placeholder={t.placeholder}
             onChange={(e) => onChange(e.target.value)}
             onKeyDown={onKeyDown}
             className="min-h-9 flex-1 resize-none bg-transparent px-1.5 py-2 text-sm leading-5 outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed"
@@ -116,7 +118,7 @@ export function Composer({
               ref={stopButton}
               variant="outline"
               size="icon"
-              aria-label="Stop generating"
+              aria-label={t.stop}
               onClick={onStop}
             >
               <Square className="fill-current" />
@@ -124,7 +126,7 @@ export function Composer({
           ) : (
             <Button
               size="icon"
-              aria-label="Send message"
+              aria-label={t.send}
               disabled={!canSend}
               onClick={onSend}
             >
@@ -134,11 +136,8 @@ export function Composer({
         </div>
         <div className="mt-1.5 flex items-center justify-between gap-2 text-xs text-muted-foreground">
           <span>
-            <span className="max-sm:hidden">
-              Enter to send · Shift+Enter for a new line ·{" "}
-            </span>
-            Answers come from an AI model and can be wrong: check the cited
-            pages.
+            <span className="max-sm:hidden">{t.keys}</span>
+            {t.disclaimer}
           </span>
           {value.length > COUNTER_FROM && (
             <span

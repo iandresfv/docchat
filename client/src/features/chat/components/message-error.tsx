@@ -8,7 +8,7 @@ import {
   AlertTitle,
 } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
-import { useLocale } from "@/i18n/use-t"
+import { useLocale, useT } from "@/i18n/use-t"
 
 export function MessageError({
   error,
@@ -22,6 +22,7 @@ export function MessageError({
   const throttled =
     error.slug === "rate-limited" || error.slug === "budget-exceeded"
   const text = describeError(error, useLocale())
+  const t = useT()
   return (
     <Alert variant="destructive">
       <CircleAlert />
@@ -29,11 +30,11 @@ export function MessageError({
       <AlertDescription>
         {text.detail}
         {throttled && secondsLeft > 0 && (
-          <span className="block">You can try again in {secondsLeft} s.</span>
+          <span className="block">{t.chat.tryAgainIn(secondsLeft)}</span>
         )}
         {text.requestId && (
           <span className="mt-1 block font-mono text-xs">
-            Request ID: {text.requestId}
+            {t.shell.requestId}: {text.requestId}
           </span>
         )}
       </AlertDescription>
@@ -45,7 +46,7 @@ export function MessageError({
           onClick={onRetry}
         >
           <RotateCcw data-icon="inline-start" />
-          Retry
+          {t.common.retry}
         </Button>
       </AlertAction>
     </Alert>

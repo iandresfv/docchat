@@ -1,7 +1,7 @@
 import type { ReactNode } from "react"
 
 import type { TitledSlug } from "@/api/errors"
-import type { ErrorCode, ErrorParams } from "@/api/types"
+import type { ErrorCode, ErrorParams, FinishReason } from "@/api/types"
 
 import { count, megabytes, param, wait } from "../numbers"
 import { plural } from "../plural"
@@ -344,6 +344,77 @@ export const en = {
       loadFailed: "Couldn't load the document",
       expired: "The download link may have expired.",
       frameTitle: (name: string) => `PDF: ${name}`,
+    },
+  },
+  chat: {
+    notice: {
+      failed: "Ingestion failed — re-upload the file",
+      processing: "This document is still processing",
+      rateLimited: (seconds: number) =>
+        `Rate limited — try again in ${seconds} s`,
+    },
+    answerStarted: "Answer started",
+    answerComplete: "Answer complete",
+    thisDocument: "this document",
+    renameConversation: "Rename conversation",
+    conversationActions: "Conversation actions",
+    exportMarkdown: "Export as Markdown",
+    streamAnswers: "Stream answers",
+    stream: "Stream",
+    askAbout: (name: ReactNode) => <>Ask anything about {name}</>,
+    suggestions: [
+      "Summarize this document",
+      "What are the key findings?",
+      "List the main sections",
+    ],
+    composer: {
+      label: "Ask about this document",
+      placeholder: "Ask about this document…",
+      stop: "Stop generating",
+      send: "Send message",
+      keys: "Enter to send · Shift+Enter for a new line · ",
+      disclaimer:
+        "Answers come from an AI model and can be wrong: check the cited pages.",
+    },
+    tryAgainIn: (seconds: number) => `You can try again in ${seconds} s.`,
+    partial: {
+      client_disconnect: "Stopped",
+      error: "Interrupted",
+      max_tokens: "Truncated at the output limit",
+    } as Partial<Record<FinishReason, string>>,
+    answer: "DocChat answer",
+    answerGenerating: "DocChat answer (generating)",
+    generating: "Generating",
+    generatingAnswer: "Generating answer",
+    noAnswer: "No answer was generated.",
+    copy: "Copy answer",
+    copied: "Copied",
+    tokensInOut: (input: string, output: string) =>
+      `${input} in / ${output} out`,
+    openPage: (page: number) => `Open page ${page}`,
+    page: (page: number) => `Page ${page}`,
+    similarity: (score: string) => `similarity ${score}`,
+    sources: "Sources",
+    messages: "Messages",
+    today: "Today",
+    yesterday: "Yesterday",
+    jumpToLatest: "Jump to latest",
+    score: {
+      group: "Rate this answer",
+      good: "Good answer",
+      bad: "Bad answer",
+      whatWasGood: "What was good?",
+      whatWentWrong: "What went wrong?",
+      optional: "(optional)",
+      placeholder: "Add a comment…",
+      skip: "Skip",
+      save: "Save",
+    },
+    /** The Markdown export: who said each turn, and the cited pages. */
+    export: {
+      you: "You",
+      sources: "Sources",
+      fileName: "conversation",
     },
   },
   common: {

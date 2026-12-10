@@ -5,6 +5,8 @@ import {
   HoverCardTrigger,
 } from "@/components/ui/hover-card"
 import { useViewer } from "@/features/workspace/store"
+import { useLocale, useT } from "@/i18n/use-t"
+import { formatScore } from "@/lib/format"
 import { cn } from "@/lib/utils"
 
 /**
@@ -23,6 +25,8 @@ export function SourceChip({
   const cite = useViewer((s) => s.cite)
   const citedPage = useViewer((s) => s.citedPage)
   const citeToken = useViewer((s) => s.citeToken)
+  const t = useT().chat
+  const locale = useLocale()
   const ringing = citedPage === page && citeToken > 0
 
   const chip = (
@@ -31,7 +35,7 @@ export function SourceChip({
       type="button"
       data-cite
       onClick={() => cite(page)}
-      aria-label={`Open page ${page}`}
+      aria-label={t.openPage(page)}
       className={cn(
         "inline-flex h-6 items-center rounded-[0.375rem] bg-accent px-2 align-baseline font-mono text-xs font-medium text-accent-foreground transition-colors hover:bg-accent/70",
         inline && "mx-0.5 h-5 px-1.5 text-[11px]",
@@ -49,9 +53,9 @@ export function SourceChip({
       <HoverCardTrigger delay={250} render={chip} />
       <HoverCardContent className="w-72 space-y-2 text-sm">
         <div className="flex items-center justify-between text-xs text-muted-foreground">
-          <span>Page {page}</span>
+          <span>{t.page(page)}</span>
           <span className="font-mono">
-            similarity {source.score.toFixed(2)}
+            {t.similarity(formatScore(source.score, locale))}
           </span>
         </div>
         <p className="leading-relaxed">
@@ -66,6 +70,7 @@ export function SourceChip({
 
 /** One chip per cited page, best score first. */
 export function SourcesStrip({ sources }: { sources: Source[] }) {
+  const t = useT().chat
   const byPage = new Map<number, Source>()
   for (const s of sources) {
     const prev = byPage.get(s.page)
@@ -74,7 +79,7 @@ export function SourcesStrip({ sources }: { sources: Source[] }) {
   const ordered = [...byPage.values()].sort((a, b) => b.score - a.score)
   if (ordered.length === 0) return null
   return (
-    <ul className="flex flex-wrap gap-1.5" aria-label="Sources">
+    <ul className="flex flex-wrap gap-1.5" aria-label={t.sources}>
       {ordered.map((s) => (
         <li key={s.page}>
           <SourceChip page={s.page} source={s} />

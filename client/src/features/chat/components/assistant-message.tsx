@@ -2,23 +2,18 @@ import { Check, Copy } from "lucide-react"
 import { memo, type ReactNode, useState } from "react"
 import { toast } from "sonner"
 
-import type { FinishReason, Message, Source } from "@/api/types"
+import type { Message, Source } from "@/api/types"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Spinner } from "@/components/ui/spinner"
-import { useLocale } from "@/i18n/use-t"
+import { messages } from "@/i18n/messages"
+import { currentLocale, useLocale, useT } from "@/i18n/use-t"
 import { usePreferences } from "@/stores/preferences"
 
 import { MessageMarkdown } from "./markdown"
 import { messageMetaLine, modelLabel } from "./message-meta"
 import { SourcesStrip } from "./source-chip"
-
-const partialLabel: Partial<Record<FinishReason, string>> = {
-  client_disconnect: "Stopped",
-  error: "Interrupted",
-  max_tokens: "Truncated at the output limit",
-}
 
 interface Props {
   message: Message
@@ -32,13 +27,14 @@ export const AssistantMessage = memo(function AssistantMessage({
 }: Props) {
   const showUsage = usePreferences((s) => s.showUsage)
   const locale = useLocale()
+  const t = useT().chat
   const meta = showUsage ? messageMetaLine(message, locale) : null
   const partial = message.finish_reason
-    ? partialLabel[message.finish_reason]
+    ? t.partial[message.finish_reason]
     : undefined
 
   return (
-    <article className="group/answer space-y-2.5" aria-label="DocChat answer">
+    <article className="group/answer space-y-2.5" aria-label={t.answer}>
       <AnswerHeader model={modelLabel(message.usage?.model)} />
       {message.sources && <SourcesStrip sources={message.sources} />}
       {message.content ? (
@@ -47,7 +43,7 @@ export const AssistantMessage = memo(function AssistantMessage({
           sources={message.sources ?? []}
         />
       ) : (
-        <p className="text-muted-foreground italic">No answer was generated.</p>
+        <p className="text-muted-foreground italic">{t.noAnswer}</p>
       )}
       {partial && <p className="text-xs text-muted-foreground">{partial}</p>}
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1 opacity-100 transition-opacity md:opacity-0 md:group-focus-within/answer:opacity-100 md:group-hover/answer:opacity-100 [@media(hover:none)]:opacity-100">
@@ -72,11 +68,12 @@ export function AnswerHeader({
   model: string | null
   streaming?: boolean
 }) {
+  const t = useT().chat
   return (
     <div className="flex items-center gap-2 text-xs text-muted-foreground">
       <span className="font-medium text-foreground">DocChat</span>
       {streaming ? (
-        <Spinner className="size-3" aria-label="Generating" />
+        <Spinner className="size-3" aria-label={t.generating} />
       ) : (
         model && (
           <Badge
@@ -93,8 +90,9 @@ export function AnswerHeader({
 
 /** Non-streaming placeholder while the answer is generated. */
 export function PendingAnswer() {
+  const t = useT().chat
   return (
-    <div className="space-y-2.5" aria-label="Generating answer">
+    <div className="space-y-2.5" aria-label={t.generatingAnswer}>
       <AnswerHeader model={null} streaming />
       <div className="flex gap-1.5">
         <Skeleton className="h-6 w-12 rounded-[0.375rem]" />
@@ -120,8 +118,9 @@ export function StreamingAnswer({
   content: string
   sources: Source[] | null
 }) {
+  const t = useT().chat
   return (
-    <article className="space-y-2.5" aria-label="DocChat answer (generating)">
+    <article className="space-y-2.5" aria-label={t.answerGenerating}>
       <AnswerHeader model={null} streaming />
       {sources ? (
         <SourcesStrip sources={sources} />
@@ -146,15 +145,16 @@ export function StreamingAnswer({
 
 function CopyButton({ text }: { text: string }) {
   const [copied, setCopied] = useState(false)
+  const t = useT().chat
   return (
     <Button
       variant="ghost"
       size="icon-sm"
-      aria-label={copied ? "Copied" : "Copy answer"}
+      aria-label={copied ? t.copied : t.copy}
       onClick={() => {
         void navigator.clipboard.writeText(text).then(() => {
           setCopied(true)
-          toast.success("Copied")
+          toast.success(messages[currentLocale()].chat.copied)
           window.setTimeout(() => setCopied(false), 1500)
         })
       }}
