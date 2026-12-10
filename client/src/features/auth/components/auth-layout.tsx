@@ -1,11 +1,13 @@
 import { FileText } from "lucide-react"
 import type { ReactNode } from "react"
-import { Link, Outlet } from "react-router"
+import { Link, Outlet, useMatch } from "react-router"
 
 import { links } from "@/lib/links"
 import { strings } from "@/lib/strings"
 
 export function AuthLayout() {
+  // The sign-in card links Privacy in its explanation of why to sign in.
+  const onSignin = useMatch("/signin") !== null
   return (
     <main className="flex min-h-svh flex-col items-center justify-center gap-6 bg-background p-4">
       <div className="flex flex-col items-center gap-2 text-center">
@@ -42,11 +44,13 @@ export function AuthLayout() {
             </span>
           </p>
         </div>
-        <p className="text-center text-xs text-muted-foreground">
-          <Link to="/privacy" className="underline-offset-4 hover:underline">
-            Privacy
-          </Link>
-        </p>
+        {!onSignin && (
+          <p className="text-center text-xs text-muted-foreground">
+            <Link to="/privacy" className="underline-offset-4 hover:underline">
+              Privacy
+            </Link>
+          </p>
+        )}
       </div>
     </main>
   )
