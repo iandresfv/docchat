@@ -3,6 +3,10 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-10
+
+DocChat in Spanish: every screen, error, date and number follows the language in use, and the API names each problem with a code.
+
 ### Added
 - Error responses carry a `code` naming the exact reason, such as `too-many-pages`, and `params` with the numbers in the message, so a client can word the error in its own language. `type`, `title` and `detail` are unchanged.
 - A failed PDF also carries `error_code` and `error_params`, so the library can say why in the reader's language. PDFs that failed earlier get theirs from their message (migration `0005`).
@@ -10,7 +14,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 - DocChat is available in Spanish. The client follows the browser's language until one is chosen in Settings, on the sign-in page or on the privacy page, and the choice is kept on the device. `?lang=es` opens it in Spanish. Answers already follow the language of each question.
 
 ### Changed
-- The client keeps its text in a dictionary per language, follows a language preference stored with the theme, and sets `<html lang>` before the first paint. English stays the only language offered for now.
+- The client keeps its text in a dictionary per language, follows a language preference stored with the theme, and sets `<html lang>` before the first paint.
 - The client formats dates and numbers for the language in use: Spanish writes `1,5 MB`, `hace 2 h` and `9 dic 2026`. English output is unchanged.
 - Error messages in the client are worded from the error's `code`, and from its kind when the API sends none, so a screen in another language never shows the API's English. A wait past two minutes reads in minutes.
 - The app shell (navigation, sidebar, keyboard shortcuts, the offline banner and the error pages) reads its text from the dictionaries, ready for a second language.
@@ -84,7 +88,8 @@ First public release: the complete application, its deployment and its evaluatio
 - **Deployment.** One non-root API image runs both the API and the worker; the client image is an unprivileged nginx. A Kustomize base with a `dev` overlay (minikube through Tilt, with live reload) and a `prod` overlay (ingress with TLS and SSE-friendly timeouts, HPA, PodDisruptionBudget, pinned images, an External Secrets example). Migrations run as a Job, and pods wait for the schema before they start. Docker Compose runs the dependencies without a cluster.
 - **Automation.** CI lints, type-checks, tests and builds each app when it changes, and validates every overlay with kubeconform; Playwright with axe runs nightly; a version tag publishes the API image for amd64 and arm64 and a GitHub Release from this changelog.
 
-[Unreleased]: https://github.com/iandresfv/docchat/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/iandresfv/docchat/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/iandresfv/docchat/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/iandresfv/docchat/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/iandresfv/docchat/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/iandresfv/docchat/releases/tag/v1.0.0
