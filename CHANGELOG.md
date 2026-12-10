@@ -6,6 +6,7 @@ All notable changes to this project are documented here. Format: [Keep a Changel
 ### Added
 - Error responses carry a `code` naming the exact reason, such as `too-many-pages`, and `params` with the numbers in the message, so a client can word the error in its own language. `type`, `title` and `detail` are unchanged.
 - A failed PDF also carries `error_code` and `error_params`, so the library can say why in the reader's language. PDFs that failed earlier get theirs from their message (migration `0005`).
+- The privacy page is also written in Spanish, and it says the language preference is kept in the browser.
 
 ### Changed
 - The client keeps its text in a dictionary per language, follows a language preference stored with the theme, and sets `<html lang>` before the first paint. English stays the only language offered for now.
