@@ -1,13 +1,15 @@
 import { Link, useMatch } from "react-router"
 
+import { useT } from "@/i18n/use-t"
 import { cn } from "@/lib/utils"
 
 import { navItems } from "./nav-items"
 
 export function MobileNav() {
+  const t = useT()
   return (
     <nav
-      aria-label="Primary"
+      aria-label={t.shell.primaryNav}
       className="fixed inset-x-0 bottom-0 z-30 grid grid-cols-3 border-t bg-card pb-[env(safe-area-inset-bottom)] md:hidden"
     >
       {navItems.map((item) => (
@@ -19,6 +21,7 @@ export function MobileNav() {
 
 function MobileNavItem({ to, label, icon: Icon }: (typeof navItems)[number]) {
   const isActive = useMatch({ path: to, end: false }) !== null
+  const t = useT()
   return (
     <Link
       to={to}
@@ -29,7 +32,7 @@ function MobileNavItem({ to, label, icon: Icon }: (typeof navItems)[number]) {
       )}
     >
       <Icon className="size-5" aria-hidden />
-      {label}
+      {t.nav[label]}
     </Link>
   )
 }

@@ -4,6 +4,7 @@ import { XIcon } from "lucide-react"
 import * as React from "react"
 
 import { Button } from "@/components/ui/button"
+import { useT } from "@/i18n/use-t"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {
   return <SheetPrimitive.Root data-slot="sheet" {...props} />
@@ -44,6 +45,7 @@ function SheetContent({
   side?: "top" | "right" | "bottom" | "left"
   showCloseButton?: boolean
 }) {
+  const t = useT()
   return (
     <SheetPortal>
       <SheetOverlay />
@@ -69,7 +71,8 @@ function SheetContent({
             }
           >
             <XIcon />
-            <span className="sr-only">Close</span>
+            {/* Local change: the label comes from the dictionaries; keep it on upgrades. */}
+            <span className="sr-only">{t.ui.close}</span>
           </SheetPrimitive.Close>
         )}
       </SheetPrimitive.Popup>

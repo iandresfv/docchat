@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query"
 import { WifiOff } from "lucide-react"
 import { useSyncExternalStore } from "react"
 
+import { useT } from "@/i18n/use-t"
 import { env } from "@/lib/env"
 
 function useOnline() {
@@ -29,6 +30,7 @@ async function checkReady(): Promise<boolean> {
 }
 
 export function OfflineBanner() {
+  const t = useT()
   const online = useOnline()
   const { data: ready = true } = useQuery({
     queryKey: ["ready"],
@@ -47,9 +49,7 @@ export function OfflineBanner() {
       className="flex items-center justify-center gap-2 bg-warning px-4 py-1.5 text-xs font-medium text-black"
     >
       <WifiOff className="size-3.5" aria-hidden />
-      {online
-        ? "Can't reach DocChat — reconnecting…"
-        : "You're offline — reconnecting"}
+      {online ? t.shell.unreachable : t.shell.offline}
     </div>
   )
 }

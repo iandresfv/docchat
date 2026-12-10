@@ -10,9 +10,10 @@ import {
   EmptyMedia,
   EmptyTitle,
 } from "@/components/ui/empty"
-import { strings } from "@/lib/strings"
+import { useT } from "@/i18n/use-t"
 
 export function NotFoundPage() {
+  const t = useT().notFound
   return (
     <main className="flex min-h-svh items-center justify-center p-4">
       <Empty>
@@ -21,13 +22,13 @@ export function NotFoundPage() {
             <FileQuestion />
           </EmptyMedia>
           <EmptyTitle>
-            <h1>{strings.notFound.title}</h1>
+            <h1>{t.title}</h1>
           </EmptyTitle>
-          <EmptyDescription>{strings.notFound.description}</EmptyDescription>
+          <EmptyDescription>{t.description}</EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
           <Button render={<Link to="/documents" />} nativeButton={false}>
-            {strings.notFound.action}
+            {t.action}
           </Button>
         </EmptyContent>
       </Empty>

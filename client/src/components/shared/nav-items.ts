@@ -1,9 +1,8 @@
 import { FlaskConical, Library, Settings } from "lucide-react"
 
-import { strings } from "@/lib/strings"
-
+/** `label` names an entry of the dictionaries' `nav` group, read when rendering. */
 export const navItems = [
-  { to: "/documents", label: strings.nav.library, icon: Library },
-  { to: "/experiments", label: strings.nav.experiments, icon: FlaskConical },
-  { to: "/settings", label: strings.nav.settings, icon: Settings },
+  { to: "/documents", label: "library", icon: Library },
+  { to: "/experiments", label: "experiments", icon: FlaskConical },
+  { to: "/settings", label: "settings", icon: Settings },
 ] as const

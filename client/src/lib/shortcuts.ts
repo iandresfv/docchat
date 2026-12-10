@@ -1,13 +1,16 @@
-/** `Mod` renders as ⌘ on Apple, Ctrl elsewhere. */
+/**
+ * `Mod` renders as ⌘ on Apple, Ctrl elsewhere. `action` names an entry of the dictionaries'
+ * `shortcuts.actions`.
+ */
 export const shortcuts = [
-  { keys: ["Enter"], action: "Send message" },
-  { keys: ["Shift", "Enter"], action: "New line in the composer" },
-  { keys: ["Mod", "K"], action: "Focus the composer" },
-  { keys: ["Esc"], action: "Stop a streaming answer" },
-  { keys: ["["], action: "Previous conversation" },
-  { keys: ["]"], action: "Next conversation" },
-  { keys: ["Mod", "B"], action: "Toggle the sidebar" },
-  { keys: ["?"], action: "Show keyboard shortcuts" },
+  { keys: ["Enter"], action: "send" },
+  { keys: ["Shift", "Enter"], action: "newLine" },
+  { keys: ["Mod", "K"], action: "focus" },
+  { keys: ["Esc"], action: "stop" },
+  { keys: ["["], action: "previous" },
+  { keys: ["]"], action: "next" },
+  { keys: ["Mod", "B"], action: "sidebar" },
+  { keys: ["?"], action: "help" },
 ] as const
 
 export function displayKey(key: string): string {
