@@ -1,4 +1,5 @@
 import { screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { beforeEach, describe, expect, it } from "vitest"
 
 import { authApi } from "@/api/endpoints/auth"
@@ -21,6 +22,26 @@ describe("app shell", () => {
     expect(
       screen.getAllByRole("link", { name: "Experiments" }).length
     ).toBeGreaterThan(0)
+  })
+
+  it("offers the ways to support the project from the sidebar", async () => {
+    const user = userEvent.setup()
+    renderRoutes(routes, "/documents")
+
+    await user.click(
+      await screen.findByRole("button", { name: "Support DocChat" })
+    )
+
+    for (const [name, href] of [
+      ["Buy me a coffee", "https://ko-fi.com/nachovalladares"],
+      ["GitHub Sponsors", "https://github.com/sponsors/iandresfv"],
+    ] as const) {
+      const item = await screen.findByRole("menuitem", {
+        name: new RegExp(name),
+      })
+      expect(item).toHaveAttribute("href", href)
+      expect(item).toHaveAttribute("target", "_blank")
+    }
   })
 
   it("renders the not-found page for unknown routes", async () => {

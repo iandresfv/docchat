@@ -304,6 +304,23 @@ export function AuthForm({ mode }: { mode: Mode }) {
           </CardFooter>
         </form>
       )}
+      {mode === "signin" && methods && (
+        <CardContent>
+          <p className="text-xs leading-relaxed text-muted-foreground">
+            DocChat is free, and every answer is paid out of my own pocket.
+            Signing in lets me set fair daily limits so no one drains the AI
+            budget. Your data is only used to run the app: never sold, never
+            used for ads. More in{" "}
+            <Link
+              to="/privacy"
+              className="underline underline-offset-4 hover:text-foreground"
+            >
+              Privacy
+            </Link>
+            .
+          </p>
+        </CardContent>
+      )}
     </Card>
   )
 }

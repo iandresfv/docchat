@@ -7,6 +7,8 @@ them. Every conversation is assigned an `(llm, retriever, memory)` combination;
 thumbs on answers feed back into that choice, so the app measures which
 retrieval-augmented generation setup performs best.
 
+**Try it at [docchat.app](https://docchat.app)**: sign in with Google or GitHub.
+
 <p align="center">
   <a href="https://github.com/iandresfv/docchat/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/iandresfv/docchat/actions/workflows/ci.yml/badge.svg"></a>
   <a href="https://www.python.org/"><img alt="Python" src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white"></a>
@@ -311,6 +313,13 @@ docchat/
 ├── deploy/                  compose · k8s (base, overlays dev / prod, observability component)
 └── .github/workflows/       ci · e2e · images · release
 ```
+
+## Support
+
+The public instance at [docchat.app](https://docchat.app) is free to use, and its
+server and AI models are paid for by its author. If it is useful to you, you can
+support it on [Ko-fi](https://ko-fi.com/nachovalladares) or through
+[GitHub Sponsors](https://github.com/sponsors/iandresfv).
 
 ## License
 
