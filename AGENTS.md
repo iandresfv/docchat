@@ -53,7 +53,9 @@ deploy/k8s/     kustomize base and overlays
   `api/docs/openapi.json`; change both in the same pull request.
 - **UI text** — lives in `client/src/i18n/messages/`: `en.tsx` is the source and `es.tsx` must
   match its type, so every change of wording touches both languages. Components read it with
-  `useT()`; functions outside React take the dictionary or the locale as a parameter.
+  `useT()`; functions outside React take the dictionary or the locale as a parameter. Two unit
+  tests guard it: `no-literal-copy` fails on text written in a component, and `dictionaries`
+  fails on a Spanish entry left in English.
 - **Errors** — a problem the user reads carries a `code` (`ErrorCode` in `core/errors.py`) and
   the numbers of its message in `params`; the client words it from the code. `detail` stays
   English, for the CLI and the logs.
