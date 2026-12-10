@@ -4,18 +4,22 @@ import { StickToBottom, useStickToBottomContext } from "use-stick-to-bottom"
 
 import type { Message } from "@/api/types"
 import { Button } from "@/components/ui/button"
+import { INTL_TAG, type Locale } from "@/i18n/locales"
+import { messages as dictionaries } from "@/i18n/messages"
+import { useLocale, useT } from "@/i18n/use-t"
 
 import { AssistantMessage } from "./assistant-message"
 import { UserMessage } from "./user-message"
 
-function dayLabel(iso: string): string {
+function dayLabel(iso: string, locale: Locale): string {
+  const t = dictionaries[locale].chat
   const date = new Date(iso)
   const today = new Date()
   const yesterday = new Date()
   yesterday.setDate(today.getDate() - 1)
-  if (date.toDateString() === today.toDateString()) return "Today"
-  if (date.toDateString() === yesterday.toDateString()) return "Yesterday"
-  return date.toLocaleDateString("en", {
+  if (date.toDateString() === today.toDateString()) return t.today
+  if (date.toDateString() === yesterday.toDateString()) return t.yesterday
+  return date.toLocaleDateString(INTL_TAG[locale], {
     month: "short",
     day: "numeric",
     year: date.getFullYear() === today.getFullYear() ? undefined : "numeric",
@@ -35,6 +39,8 @@ interface Props {
  * arrives, with a "Jump to latest" pill when scrolled away.
  */
 export function MessageList({ messages, tail, busy, renderActions }: Props) {
+  const locale = useLocale()
+  const t = useT().chat
   return (
     <StickToBottom
       className="relative min-h-0 flex-1"
@@ -43,14 +49,15 @@ export function MessageList({ messages, tail, busy, renderActions }: Props) {
     >
       <StickToBottom.Content
         role="log"
-        aria-label="Messages"
+        aria-label={t.messages}
         aria-busy={busy}
         className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-6 md:px-6"
       >
         {messages.map((message, index) => {
-          const label = dayLabel(message.created_at)
+          const label = dayLabel(message.created_at, locale)
           const previous = messages[index - 1]
-          const showDay = !previous || dayLabel(previous.created_at) !== label
+          const showDay =
+            !previous || dayLabel(previous.created_at, locale) !== label
           return (
             <Fragment key={message.id}>
               {showDay && (
@@ -94,6 +101,7 @@ function FollowNewTurns({ lastMessage }: { lastMessage: Message | undefined }) {
 
 function JumpToLatest() {
   const { isAtBottom, scrollToBottom } = useStickToBottomContext()
+  const t = useT().chat
   if (isAtBottom) return null
   return (
     <Button
@@ -103,7 +111,7 @@ function JumpToLatest() {
       onClick={() => void scrollToBottom()}
     >
       <ArrowDown data-icon="inline-start" />
-      Jump to latest
+      {t.jumpToLatest}
     </Button>
   )
 }

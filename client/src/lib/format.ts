@@ -104,6 +104,11 @@ export function formatCost(usd: number, locale: Locale): string {
   return `$${decimal(usd, 2, locale)}`
 }
 
+/** A similarity score, two decimals: "0.87" or "0,87". */
+export function formatScore(score: number, locale: Locale): string {
+  return decimal(score, 2, locale)
+}
+
 export function formatDuration(ms: number, locale: Locale): string {
   return ms < 1000 ? `${ms} ms` : `${decimal(ms / 1000, 1, locale)} s`
 }

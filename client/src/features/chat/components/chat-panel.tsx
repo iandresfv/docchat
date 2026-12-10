@@ -26,7 +26,9 @@ import {
   useDeleteConversation,
   useRenameConversation,
 } from "@/features/workspace/queries"
+import { conversationTitle } from "@/features/workspace/title"
 import { useCountdown } from "@/hooks/use-countdown"
+import { useLocale, useT } from "@/i18n/use-t"
 import { usePreferences } from "@/stores/preferences"
 import { useStreamStore } from "@/stores/stream"
 
@@ -79,6 +81,8 @@ export function ChatPanel({
   const composer = useRef<ComposerHandle>(null)
   const status = useRef<HTMLDivElement>(null)
   const [draft, setDraft] = useState("")
+  const t = useT()
+  const locale = useLocale()
 
   // The most recent failure wins, whichever transport produced it.
   const failure: Failure | null =
@@ -114,11 +118,11 @@ export function ChatPanel({
   const notice = !pdf
     ? null
     : pdf.status === "failed"
-      ? "Ingestion failed — re-upload the file"
+      ? t.chat.notice.failed
       : !ready
-        ? "This document is still processing"
+        ? t.chat.notice.processing
         : secondsLeft > 0
-          ? `Rate limited — try again in ${secondsLeft} s`
+          ? t.chat.notice.rateLimited(secondsLeft)
           : null
 
   const stop = () => streamDraft?.controller.abort()
@@ -140,16 +144,15 @@ export function ChatPanel({
 
   // Screen readers hear when an answer starts and ends, never the tokens.
   const wasStreaming = useRef(false)
+  const { answerStarted, answerComplete } = t.chat
   useEffect(() => {
     if (streaming === wasStreaming.current) return
     wasStreaming.current = streaming
     if (status.current) {
-      status.current.textContent = streaming
-        ? "Answer started"
-        : "Answer complete"
+      status.current.textContent = streaming ? answerStarted : answerComplete
     }
     if (!streaming) composer.current?.focus()
-  }, [streaming])
+  }, [streaming, answerStarted, answerComplete])
 
   const submit = async (content: string, replaceId?: string) => {
     if (!pdf) return
@@ -189,7 +192,10 @@ export function ChatPanel({
     !loadingMessages && messages.length === 0 && !pending && !failure
 
   return (
-    <section aria-label="Chat" className="flex h-full min-h-0 flex-col">
+    <section
+      aria-label={t.workspace.chat}
+      className="flex h-full min-h-0 flex-col"
+    >
       <ChatHeader
         conversation={conversation}
         pdf={pdf}
@@ -197,9 +203,10 @@ export function ChatPanel({
         loading={conversationsLoading}
         onExport={() => {
           if (!conversation) return
+          const title = conversationTitle(conversation.title, locale)
           downloadText(
-            `${slugify(conversation.title)}.md`,
-            conversationToMarkdown(conversation.title, messages)
+            `${slugify(title, t.chat.export.fileName)}.md`,
+            conversationToMarkdown(title, messages, locale)
           )
         }}
         onDeleted={() => onSelectConversation(undefined)}
@@ -214,7 +221,7 @@ export function ChatPanel({
         </div>
       ) : showEmpty ? (
         <EmptyChat
-          pdfName={pdf?.name ?? "this document"}
+          pdfName={pdf?.name ?? t.chat.thisDocument}
           disabled={!ready}
           onPick={(prompt) => {
             setDraft(prompt)
@@ -289,10 +296,13 @@ function ChatHeader({
   const remove = useDeleteConversation(pdf?.id ?? "")
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
+  const t = useT()
+  const locale = useLocale()
+  const shown = conversation && conversationTitle(conversation.title, locale)
 
   const finish = (title: string | null) => {
     setEditing(false)
-    if (conversation && title && title !== conversation.title) {
+    if (conversation && title && title !== shown) {
       rename.mutate({ id: conversation.id, title })
     }
   }
@@ -306,9 +316,9 @@ function ChatHeader({
         ) : editing && conversation ? (
           <Input
             autoFocus
-            defaultValue={conversation.title}
+            defaultValue={shown}
             maxLength={120}
-            aria-label="Conversation title"
+            aria-label={t.workspace.titleLabel}
             className="h-8 max-w-sm"
             onBlur={(e) => finish(e.currentTarget.value.trim())}
             onKeyDown={(e) => {
@@ -320,14 +330,14 @@ function ChatHeader({
           <button
             type="button"
             className="max-w-full truncate rounded-md px-1 py-0.5 text-left font-medium hover:bg-muted"
-            title="Rename conversation"
+            title={t.chat.renameConversation}
             onClick={() => setEditing(true)}
           >
-            {conversation.title}
+            {shown}
           </button>
         ) : (
           <h2 className="truncate font-medium text-muted-foreground">
-            New conversation
+            {t.workspace.newConversation}
           </h2>
         )}
       </div>
@@ -340,7 +350,7 @@ function ChatHeader({
               <Button
                 variant="ghost"
                 size="icon-sm"
-                aria-label="Conversation actions"
+                aria-label={t.chat.conversationActions}
               />
             }
           >
@@ -349,7 +359,7 @@ function ChatHeader({
           <DropdownMenuContent align="end" className="min-w-48">
             <DropdownMenuItem onClick={onExport}>
               <Download />
-              Export as Markdown
+              {t.chat.exportMarkdown}
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
@@ -357,7 +367,7 @@ function ChatHeader({
               onClick={() => setDeleting(true)}
             >
               <Trash2 />
-              Delete
+              {t.common.delete}
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
@@ -380,6 +390,7 @@ function ChatHeader({
 }
 
 function StreamToggle() {
+  const t = useT().chat
   const streamAnswers = usePreferences((s) => s.streamAnswers)
   const setStreamAnswers = usePreferences((s) => s.setStreamAnswers)
   return (
@@ -388,9 +399,9 @@ function StreamToggle() {
         size="sm"
         checked={streamAnswers}
         onCheckedChange={setStreamAnswers}
-        aria-label="Stream answers"
+        aria-label={t.streamAnswers}
       />
-      <span className="max-sm:sr-only">Stream</span>
+      <span className="max-sm:sr-only">{t.stream}</span>
     </label>
   )
 }

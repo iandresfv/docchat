@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Popover, PopoverContent } from "@/components/ui/popover"
 import { Textarea } from "@/components/ui/textarea"
 import { Toggle } from "@/components/ui/toggle"
+import { useT } from "@/i18n/use-t"
 import { cn } from "@/lib/utils"
 
 import { useConversationCache } from "../queries"
@@ -18,6 +19,7 @@ import { useConversationCache } from "../queries"
  */
 export function MessageScore({ message }: { message: Message }) {
   const cache = useConversationCache()
+  const t = useT().chat.score
   const group = useRef<HTMLDivElement>(null)
   const [commentOpen, setCommentOpen] = useState(false)
   const [comment, setComment] = useState(message.score?.comment ?? "")
@@ -66,12 +68,12 @@ export function MessageScore({ message }: { message: Message }) {
     <div
       ref={group}
       role="group"
-      aria-label="Rate this answer"
+      aria-label={t.group}
       className="flex items-center"
     >
       <Toggle
         size="sm"
-        aria-label="Good answer"
+        aria-label={t.good}
         pressed={value === 1}
         onPressedChange={() => vote(1)}
         className="aria-pressed:bg-success/15 aria-pressed:text-success"
@@ -80,7 +82,7 @@ export function MessageScore({ message }: { message: Message }) {
       </Toggle>
       <Toggle
         size="sm"
-        aria-label="Bad answer"
+        aria-label={t.bad}
         pressed={value === -1}
         onPressedChange={() => vote(-1)}
         className="aria-pressed:bg-destructive/10 aria-pressed:text-destructive"
@@ -107,9 +109,9 @@ export function MessageScore({ message }: { message: Message }) {
               htmlFor={`comment-${message.id}`}
               className="text-sm font-medium"
             >
-              {value === 1 ? "What was good?" : "What went wrong?"}{" "}
+              {value === 1 ? t.whatWasGood : t.whatWentWrong}{" "}
               <span className="font-normal text-muted-foreground">
-                (optional)
+                {t.optional}
               </span>
             </label>
             <Textarea
@@ -117,7 +119,7 @@ export function MessageScore({ message }: { message: Message }) {
               value={comment}
               maxLength={MAX_COMMENT_CHARS}
               rows={3}
-              placeholder="Add a comment…"
+              placeholder={t.placeholder}
               onChange={(e) => setComment(e.target.value)}
             />
             <div className="flex items-center justify-between">
@@ -131,10 +133,10 @@ export function MessageScore({ message }: { message: Message }) {
                   size="sm"
                   onClick={() => setCommentOpen(false)}
                 >
-                  Skip
+                  {t.skip}
                 </Button>
                 <Button type="submit" size="sm">
-                  Save
+                  {t.save}
                 </Button>
               </div>
             </div>

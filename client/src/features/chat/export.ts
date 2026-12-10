@@ -1,20 +1,25 @@
 import type { Message } from "@/api/types"
+import type { Locale } from "@/i18n/locales"
+import { messages as dictionaries } from "@/i18n/messages"
 
 /** `# <title>` + `**You:**` / `**DocChat:**` turns, page refs kept. */
 export function conversationToMarkdown(
   title: string,
-  messages: Message[]
+  messages: Message[],
+  locale: Locale
 ): string {
+  const t = dictionaries[locale].chat.export
   const lines = [`# ${title}`, ""]
   for (const m of messages) {
     if (m.role === "system") continue
-    const who = m.role === "human" ? "**You:**" : "**DocChat:**"
+    const who = m.role === "human" ? `**${t.you}:**` : "**DocChat:**"
     lines.push(`${who} ${m.content.trim()}`, "")
     if (m.role === "assistant" && m.sources?.length) {
       const pages = [...new Set(m.sources.map((s) => s.page))].sort(
         (a, b) => a - b
       )
-      lines.push(`_Sources: ${pages.map((p) => `p.${p}`).join(", ")}_`, "")
+      const cited = pages.map((p) => `p.${p}`).join(", ")
+      lines.push(`_${t.sources}: ${cited}_`, "")
     }
   }
   return lines.join("\n")
@@ -33,12 +38,15 @@ export function downloadText(
   URL.revokeObjectURL(url)
 }
 
-export function slugify(value: string): string {
+/** A file name from a title; accented letters keep their base letter ("Conversación" → "conversacion"). */
+export function slugify(value: string, fallback: string): string {
   return (
     value
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
       .replace(/^-|-$/g, "")
-      .slice(0, 60) || "conversation"
+      .slice(0, 60) || fallback
   )
 }

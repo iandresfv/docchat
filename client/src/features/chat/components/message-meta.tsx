@@ -1,5 +1,6 @@
 import type { Message } from "@/api/types"
 import type { Locale } from "@/i18n/locales"
+import { messages } from "@/i18n/messages"
 import { formatCost, formatDuration, formatTokens } from "@/lib/format"
 
 /** "1.8 s · 3.9k in / 412 out · $0.0006" */
@@ -11,7 +12,10 @@ export function messageMetaLine(
   if (message.latency_ms) parts.push(formatDuration(message.latency_ms, locale))
   if (message.usage) {
     parts.push(
-      `${formatTokens(message.usage.input_tokens, locale)} in / ${formatTokens(message.usage.output_tokens, locale)} out`,
+      messages[locale].chat.tokensInOut(
+        formatTokens(message.usage.input_tokens, locale),
+        formatTokens(message.usage.output_tokens, locale)
+      ),
       formatCost(message.usage.cost_usd, locale)
     )
   }
